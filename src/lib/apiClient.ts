@@ -269,8 +269,8 @@ export function listBanks(token: string): Promise<{ banks: Bank[] }> {
 
 export function createPayout(
   token: string,
-  input: { businessName: string; bankCode: string; accountNumber: string; percentageCharge?: number },
-): Promise<{ subaccountCode: string }> {
+  input: { businessName: string; bankCode: string; accountNumber: string },
+): Promise<{ subaccountCode: string; accountName: string | null }> {
   return request(token, '/me/payout', { method: 'POST', body: JSON.stringify(input) });
 }
 
@@ -305,8 +305,13 @@ export function updateCatalogItem(
   token: string,
   itemId: string,
   patch: { name?: string; description?: string; basePriceMajor?: number; available?: boolean },
-): Promise<{ item: CatalogItem }> {
+): Promise<{ item: CatalogItem; warnings?: string[] }> {
   return request(token, `/catalog/items/${itemId}`, { method: 'PATCH', body: JSON.stringify(patch) });
+}
+
+/** Soft delete: hides the item from buyers and from the catalog; past orders are unaffected. */
+export function deleteCatalogItem(token: string, itemId: string): Promise<{ deleted: boolean }> {
+  return request(token, `/catalog/items/${itemId}`, { method: 'DELETE' });
 }
 
 export function addCatalogVariant(token: string, itemId: string, input: NewVariantInput): Promise<{ item: CatalogItem }> {
