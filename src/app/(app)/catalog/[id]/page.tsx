@@ -12,6 +12,7 @@ import {
   addCatalogImage,
   addCatalogVariant,
   deleteCatalogImage,
+  deleteCatalogItem,
   depleteVariant,
   setPrimaryCatalogImage,
   setVariantStock,
@@ -23,6 +24,7 @@ import { PageSkeleton } from '@/components/ui/PageSkeleton';
 import { Alert } from '@/components/ui/Alert';
 import { MenuButton } from '@/components/ui/MenuButton';
 import { VariantRow } from '@/components/catalog/VariantRow';
+import { EditItemSheet } from '@/components/catalog/EditItemSheet';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import type { CatalogItem } from '@/lib/types';
@@ -39,6 +41,7 @@ export default function ItemDetailPage() {
   const [pending, setPending] = useState<Set<string>>(new Set());
   const [rowError, setRowError] = useState<string | null>(null);
   const [addingImage, setAddingImage] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const pendingDeltas = useRef<Map<string, { total: number; rollback: () => void; timer: ReturnType<typeof setTimeout> }>>(new Map());
 
 
@@ -167,6 +170,27 @@ export default function ItemDetailPage() {
     await run('available', () => updateCatalogItem(token, item.id, { available: !item.available }));
   }
 
+  async function handleDeleteItem() {
+    if (!item || !token) return;
+    const ok = await confirm({
+      title: 'Delete this item?',
+      body: `"${item.name}" will be removed from your catalog and hidden from buyers. Orders already placed are not affected.`,
+      confirmLabel: 'Delete item',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    setBusy('delete', true);
+    setRowError(null);
+    try {
+      await deleteCatalogItem(token, item.id);
+      toast({ tone: 'success', text: `"${item.name}" was deleted.` });
+      router.push('/catalog');
+    } catch (err) {
+      setRowError(sellerMessage(err, 'Could not delete that item.'));
+      setBusy('delete', false);
+    }
+  }
+
   if (loading && !item) {
     return (
       <Page>
@@ -196,6 +220,9 @@ export default function ItemDetailPage() {
             ←
           </button>
           <h1 className="truncate">{item.name}</h1>
+          <button type="button" className="btn btn--secondary btn--sm" onClick={() => setEditOpen(true)}>
+            Edit details
+          </button>
         </div>
 
         {error != null && <Alert variant="danger">{sellerMessage(error, 'Could not load your catalog.')}</Alert>}
@@ -269,6 +296,23 @@ export default function ItemDetailPage() {
         <button type="button" className="btn btn--secondary" disabled={isBusy('available')} onClick={handleToggleAvailable}>
           {item.available ? 'Hide from buyers' : 'Make available'}
         </button>
+        <button type="button" className="btn btn--secondary btn--danger" disabled={isBusy('delete')} onClick={handleDeleteItem}>
+          Delete item
+        </button>
+
+        {token && (
+          <EditItemSheet
+            key={`${item.id}:${item.name}:${item.basePrice}:${item.description}`}
+            token={token}
+            item={item}
+            open={editOpen}
+            onClose={() => setEditOpen(false)}
+            onSaved={(updated, warnings) => {
+              replaceItem(updated);
+              toast({ tone: warnings.length ? 'neutral' : 'success', text: warnings[0] ?? 'Changes saved.' });
+            }}
+          />
+        )}
       </div>
     </Page>
   );
