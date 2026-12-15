@@ -24,6 +24,7 @@ import { PageSkeleton } from '@/components/ui/PageSkeleton';
 import { Alert } from '@/components/ui/Alert';
 import { MenuButton } from '@/components/ui/MenuButton';
 import { VariantRow } from '@/components/catalog/VariantRow';
+import { EditVariantSheet } from '@/components/catalog/EditVariantSheet';
 import { EditItemSheet } from '@/components/catalog/EditItemSheet';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -42,6 +43,7 @@ export default function ItemDetailPage() {
   const [rowError, setRowError] = useState<string | null>(null);
   const [addingImage, setAddingImage] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [editVariantId, setEditVariantId] = useState<string | null>(null);
   const pendingDeltas = useRef<Map<string, { total: number; rollback: () => void; timer: ReturnType<typeof setTimeout> }>>(new Map());
 
 
@@ -280,6 +282,7 @@ export default function ItemDetailPage() {
                   if (!token) return;
                   run(`stock:${variant._id}`, () => setVariantStock(token, item.id, variant._id, { set: value }));
                 }}
+                onEdit={() => setEditVariantId(variant._id)}
                 onMarkSoldOut={() => handleMarkSoldOut(variant._id)}
               />
             ))}
@@ -299,6 +302,20 @@ export default function ItemDetailPage() {
         <button type="button" className="btn btn--secondary btn--danger" disabled={isBusy('delete')} onClick={handleDeleteItem}>
           Delete item
         </button>
+
+        {token && editVariantId && item.variants.some((v) => v._id === editVariantId) && (
+          <EditVariantSheet
+            key={editVariantId}
+            token={token}
+            itemId={item.id}
+            variant={item.variants.find((v) => v._id === editVariantId)!}
+            onClose={() => setEditVariantId(null)}
+            onSaved={(updated) => {
+              replaceItem(updated);
+              toast({ tone: 'success', text: 'Variant updated.' });
+            }}
+          />
+        )}
 
         {token && (
           <EditItemSheet
