@@ -327,6 +327,15 @@ export function setVariantStock(
   return request(token, `/catalog/items/${itemId}/variants/${variantId}/stock`, { method: 'POST', body: JSON.stringify(input) });
 }
 
+export function updateCatalogVariant(
+  token: string,
+  itemId: string,
+  variantId: string,
+  patch: { color?: string; size?: string; priceMajor?: number | null; sku?: string | null },
+): Promise<{ item: CatalogItem }> {
+  return request(token, `/catalog/items/${itemId}/variants/${variantId}`, { method: 'PATCH', body: JSON.stringify(patch) });
+}
+
 export function depleteVariant(token: string, itemId: string, variantId: string): Promise<{ item: CatalogItem }> {
   return request(token, `/catalog/items/${itemId}/variants/${variantId}`, { method: 'DELETE' });
 }

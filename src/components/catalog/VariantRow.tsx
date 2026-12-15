@@ -11,6 +11,7 @@ export function VariantRow({
   busy,
   onDelta,
   onSetExact,
+  onEdit,
   onMarkSoldOut,
 }: {
   variant: CatalogVariant;
@@ -18,6 +19,7 @@ export function VariantRow({
   busy: boolean;
   onDelta: (delta: number) => void;
   onSetExact: (value: number) => void;
+  onEdit: () => void;
   onMarkSoldOut: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -89,7 +91,10 @@ export function VariantRow({
           </button>
         </div>
         <MenuButton
-          items={[{ label: 'Mark sold out', onSelect: onMarkSoldOut, disabled: busy || soldOut }]}
+          items={[
+            { label: 'Edit color / size', onSelect: onEdit, disabled: busy },
+            { label: 'Mark sold out', onSelect: onMarkSoldOut, disabled: busy || soldOut },
+          ]}
           label={`More actions for ${variant.color} ${variant.size}`}
         />
       </div>
