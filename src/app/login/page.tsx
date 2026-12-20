@@ -5,14 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { loginSeller } from '@/lib/apiClient';
 import { authMessage } from '@/lib/errorMessage';
-import { useFeedToken } from '@/lib/useFeedToken';
+import { useSessionToken } from '@/lib/useSessionToken';
 import { PasswordField } from '@/components/auth/PasswordField';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { Alert } from '@/components/ui/Alert';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { token, setToken, hydrated } = useFeedToken();
+  const { token, setToken, hydrated } = useSessionToken();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -27,8 +27,8 @@ export default function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const { feedToken } = await loginSeller({ email: email.trim(), password });
-      setToken(feedToken);
+      const { sessionToken } = await loginSeller({ email: email.trim(), password });
+      setToken(sessionToken);
       router.replace('/home');
     } catch (err) {
       setError(authMessage(err, 'Could not sign you in.'));

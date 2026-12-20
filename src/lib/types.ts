@@ -141,7 +141,7 @@ export interface TrialCounter {
   limit: number;
 }
 
-/** One row of the admin shop list. The feedToken is only on the detail read. */
+/** One row of the admin shop list.  */
 export interface AdminShopRow {
   id: string;
   shopName: string;
@@ -178,7 +178,6 @@ export interface AdminShopDetail {
   trial: (UsageTrial & { orders: TrialCounter; chats: TrialCounter }) | null;
   usage: UsageSummary;
   lastBuyerChatAt: string | null;
-  feedToken: string;
 }
 
 export interface AdminUsageRow {

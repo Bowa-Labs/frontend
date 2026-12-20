@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_BASE_URL, getHandoffs, getOrders, getTakenOverConversations } from './apiClient';
+import { DEFAULT_BASE_URL, getFeedTicket, getHandoffs, getOrders, getTakenOverConversations } from './apiClient';
 import type { FeedConversation, FeedHandoff, FeedOrder } from './types';
 
 // Enough recent orders for Home's day totals and the Orders list, without paging.
@@ -130,9 +130,25 @@ export function useFeedData(token: string | null) {
 
     const onEvent = () => load(true);
 
-    function connect() {
+    function retryLater() {
+      const delay = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** failures);
+      failures += 1;
+      retryTimer = setTimeout(connect, delay);
+    }
+
+    async function connect() {
       if (stopped) return;
-      const next = new EventSource(`${DEFAULT_BASE_URL}/feed/sse?token=${encodeURIComponent(token ?? '')}`);
+      // EventSource cannot send an Authorization header, so trade the session for a one-time ticket
+      // and put only that in the URL. Each (re)connect needs a fresh one.
+      let ticket: string;
+      try {
+        ticket = (await getFeedTicket(token ?? '')).ticket;
+      } catch {
+        if (!stopped) retryLater();
+        return;
+      }
+      if (stopped) return;
+      const next = new EventSource(`${DEFAULT_BASE_URL}/feed/sse?ticket=${encodeURIComponent(ticket)}`);
       source = next;
       next.addEventListener('order', onEvent);
       next.addEventListener('handoff', onEvent);
@@ -155,13 +171,11 @@ export function useFeedData(token: string | null) {
         // gave up (an HTTP error such as 429 or 502), so retry ourselves.
         if (next.readyState !== EventSource.CLOSED || stopped) return;
         next.close();
-        const delay = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** failures);
-        failures += 1;
-        retryTimer = setTimeout(connect, delay);
+        retryLater();
       };
     }
 
-    connect();
+    void connect();
     return () => {
       stopped = true;
       if (retryTimer) clearTimeout(retryTimer);

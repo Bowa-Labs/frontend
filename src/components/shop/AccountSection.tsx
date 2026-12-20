@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { changePassword, updateProfile } from '@/lib/apiClient';
+import { useCallback, useEffect } from 'react';
+import { changePassword, listDevices, signOutDevice, signOutOtherDevices, updateProfile, type DeviceSession } from '@/lib/apiClient';
 import { sellerMessage } from '@/lib/errorMessage';
 import { PasswordField } from '@/components/auth/PasswordField';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -14,20 +15,17 @@ export function AccountSection({
   token,
   profile,
   onSaved,
-  onTokenChanged,
 }: {
   token: string;
   profile: SellerProfile;
   onSaved: () => void;
-  // Changing the password replaces this device's session token (and signs every other device out), so
-  // whoever owns the token has to adopt the new one — otherwise the very next request would 401.
-  onTokenChanged: (token: string) => void;
 }) {
   return (
     <div className="card stack">
       <h2>Account</h2>
       <EmailForm token={token} email={profile.email ?? ''} onSaved={onSaved} />
-      <PasswordForm token={token} onTokenChanged={onTokenChanged} />
+      <PasswordForm token={token} />
+      <DevicesList token={token} />
     </div>
   );
 }
@@ -35,15 +33,19 @@ export function AccountSection({
 function EmailForm({ token, email, onSaved }: { token: string; email: string; onSaved: () => void }) {
   const toast = useToast();
   const [value, setValue] = useState(email);
+  const [currentPassword, setCurrentPassword] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
+
+  const changed = value.trim() !== '' && value.trim().toLowerCase() !== email;
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setSaving(true);
     setError(null);
     try {
-      await updateProfile(token, { email: value.trim() });
+      await updateProfile(token, { email: value.trim(), currentPassword });
+      setCurrentPassword('');
       toast({ tone: 'success', text: 'Email updated.' });
       onSaved();
     } catch (err) {
@@ -62,14 +64,17 @@ function EmailForm({ token, email, onSaved }: { token: string; email: string; on
         </label>
         <input id="account-email" className="input" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" value={value} onChange={(e) => setValue(e.target.value)} />
       </div>
-      <button type="submit" className="btn btn--secondary self-start" disabled={saving || value.trim() === '' || value.trim().toLowerCase() === email}>
+      {changed && (
+        <PasswordField id="account-email-password" label="Current password" value={currentPassword} onChange={setCurrentPassword} autoComplete="current-password" hint="Needed to change the email you sign in with." />
+      )}
+      <button type="submit" className="btn btn--secondary self-start" disabled={saving || !changed || !currentPassword}>
         {saving ? 'Saving…' : 'Save email'}
       </button>
     </form>
   );
 }
 
-function PasswordForm({ token, onTokenChanged }: { token: string; onTokenChanged: (token: string) => void }) {
+function PasswordForm({ token }: { token: string }) {
   const toast = useToast();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -81,8 +86,7 @@ function PasswordForm({ token, onTokenChanged }: { token: string; onTokenChanged
     setSaving(true);
     setError(null);
     try {
-      const { feedToken } = await changePassword(token, { currentPassword, newPassword });
-      onTokenChanged(feedToken);
+      await changePassword(token, { currentPassword, newPassword });
       setCurrentPassword('');
       setNewPassword('');
       toast({ tone: 'success', text: 'Password changed. Other devices have been signed out.' });
@@ -110,5 +114,87 @@ function PasswordForm({ token, onTokenChanged }: { token: string; onTokenChanged
         {saving ? 'Changing…' : 'Change password'}
       </button>
     </form>
+  );
+}
+
+/** "Where you're signed in": one row per device, with this one marked. */
+function DevicesList({ token }: { token: string }) {
+  const toast = useToast();
+  const [devices, setDevices] = useState<DeviceSession[] | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setDevices((await listDevices(token)).sessions);
+    } catch (err) {
+      setError(err);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    function initial() {
+      void load();
+    }
+    initial();
+  }, [load]);
+
+  async function signOutOne(id: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      await signOutDevice(token, id);
+      await load();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOutOthers() {
+    setBusy(true);
+    setError(null);
+    try {
+      await signOutOtherDevices(token);
+      toast({ tone: 'success', text: 'Signed out of your other devices.' });
+      await load();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const others = (devices ?? []).filter((d) => !d.current);
+
+  return (
+    <div className="stack stack--sm">
+      <h3>Where you&apos;re signed in</h3>
+      {error != null && <Alert variant="danger">{sellerMessage(error, 'Could not load your devices.')}</Alert>}
+      {devices && (
+        <ul className="stack stack--xs">
+          {devices.map((d) => (
+            <li key={d.id} className="cluster cluster--sm">
+              <span>
+                {d.deviceLabel}
+                {d.current ? ' (this device)' : ''}
+                <span className="text-secondary"> · last used {new Date(d.lastUsedAt).toLocaleDateString()}</span>
+              </span>
+              {!d.current && (
+                <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => void signOutOne(d.id)}>
+                  Sign out
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {others.length > 0 && (
+        <button type="button" className="btn btn--secondary self-start" disabled={busy} onClick={() => void signOutOthers()}>
+          Sign out everywhere else
+        </button>
+      )}
+    </div>
   );
 }

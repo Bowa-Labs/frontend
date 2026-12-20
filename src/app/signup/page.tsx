@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signupSeller } from '@/lib/apiClient';
 import { authMessage } from '@/lib/errorMessage';
-import { useFeedToken } from '@/lib/useFeedToken';
+import { useSessionToken } from '@/lib/useSessionToken';
 import { PasswordField } from '@/components/auth/PasswordField';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { Alert } from '@/components/ui/Alert';
@@ -14,7 +14,7 @@ const MIN_PASSWORD_LENGTH = 8; // mirrors backend/src/lib/password.ts
 
 export default function SignupPage() {
   const router = useRouter();
-  const { token, setToken, hydrated } = useFeedToken();
+  const { token, setToken, hydrated } = useSessionToken();
   const [shopName, setShopName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,9 +37,9 @@ export default function SignupPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const { feedToken } = await signupSeller({ email: email.trim(), password, shopName: shopName.trim() });
+      const { sessionToken } = await signupSeller({ email: email.trim(), password, shopName: shopName.trim() });
       justSignedUp.current = true;
-      setToken(feedToken);
+      setToken(sessionToken);
       router.replace('/welcome');
     } catch (err) {
       setError(authMessage(err, 'Could not create your shop.'));

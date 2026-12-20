@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useFeedToken } from '@/lib/useFeedToken';
+import { useSessionToken } from '@/lib/useSessionToken';
 import { useOnboarding } from '@/lib/useOnboarding';
 import { sellerMessage } from '@/lib/errorMessage';
 import { STEP, firstIncompleteStep, wizardProgress } from '@/lib/welcome';
@@ -18,7 +18,7 @@ import { OpenStep } from '@/components/welcome/OpenStep';
 
 export default function WelcomePage() {
   const router = useRouter();
-  const { token, setToken, hydrated } = useFeedToken();
+  const { token, signOut, hydrated } = useSessionToken();
   const { profile, state, channels, loading, error, refresh } = useOnboarding(token);
   // null until the seller presses Continue/Back — until then the wizard sits on the first step that
   // isn't done yet, which is also how it resumes after a refresh or a login days later.
@@ -42,7 +42,7 @@ export default function WelcomePage() {
   if (!token) return <RequireLogin />;
 
   function handleSignOut() {
-    setToken(null);
+    signOut();
     router.push('/login');
   }
 

@@ -37,7 +37,7 @@ export default function ShopPage() {
   const isWide = useMediaQuery('(min-width: 900px)');
   const [phoneSection, setPhoneSection] = useState<string | null>(null);
   const toast = useToast();
-  const { token, setToken, refresh: refreshShop } = useShop();
+  const { token, setToken, signOut, refresh: refreshShop } = useShop();
   const { profile, state, channels, loading, error, refresh: refreshSetup } = useOnboarding(token);
   // The sidebar shows the shop name and chat-app status, so a change here has to reach it too.
   const refresh = async () => {
@@ -66,7 +66,7 @@ export default function ShopPage() {
   const show = (id: string) => isWide || phoneSection === id;
 
   function handleSignOut() {
-    setToken(null);
+    signOut();
     router.push('/login');
   }
 
@@ -165,7 +165,7 @@ export default function ShopPage() {
                   {show('account') && (
                     <section className="section" id="account">
                       <div className="stack">
-                        <AccountSection token={token} profile={profile} onSaved={refresh} onTokenChanged={setToken} />
+                        <AccountSection token={token} profile={profile} onSaved={refresh} />
                         {isWide && (
                           <>
                             <button type="button" className="btn btn--secondary btn--block" onClick={handleSignOut}>
