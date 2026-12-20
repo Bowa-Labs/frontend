@@ -185,6 +185,11 @@ async function parseError(response: Response): Promise<ApiError> {
   return new ApiError(body?.error ?? 'UNKNOWN', body?.message ?? `Request failed (${response.status})`, response.status);
 }
 
+/** Ends this browser's admin session on the server. Never fails loudly: an already-dead session is fine. */
+export async function adminLogout(adminToken: string): Promise<void> {
+  await fetch(`${DEFAULT_BASE_URL}/admin/logout`, { method: 'POST', headers: { Authorization: `Bearer ${adminToken}` } });
+}
+
 export async function adminLogin(email: string, password: string): Promise<{ sessionToken: string; email: string }> {
   const response = await fetch(`${DEFAULT_BASE_URL}/admin/login`, {
     method: 'POST',
