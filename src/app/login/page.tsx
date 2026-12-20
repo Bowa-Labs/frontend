@@ -59,6 +59,9 @@ export default function LoginPage() {
           />
         </div>
         <PasswordField id="login-password" label="Password" value={password} onChange={setPassword} autoComplete="current-password" />
+        <p className="auth-switch">
+          <Link href="/forgot-password">Forgot your password?</Link>
+        </p>
         <button type="submit" className="btn btn--primary btn--lg" disabled={submitting || !email.trim() || !password}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>

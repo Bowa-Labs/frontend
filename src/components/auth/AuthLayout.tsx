@@ -53,7 +53,7 @@ function SetupPreview() {
  * panel on the right showing what the product does. The panel is decoration, so phones skip it
  * (sign in keeps a small chat sheet along the bottom).
  */
-export function AuthLayout({ variant, title, subtitle, children }: { variant: 'login' | 'signup'; title: string; subtitle: string; children: ReactNode }) {
+export function AuthLayout({ variant, title, subtitle, children }: { variant: 'login' | 'signup'; title: string; subtitle: string; children?: ReactNode }) {
   return (
     <div className="auth">
       <main className="auth-form-col">
