@@ -28,7 +28,7 @@ async function request<T>(token: string, path: string, init?: RequestInit): Prom
 
   if (!response.ok) {
     // A 401 on a seller route means the session is no longer valid (password changed elsewhere,
-    // account closed). Tell useFeedToken so every page drops back to the login screen instead of
+    // account closed). Tell useSessionToken so every page drops back to the login screen instead of
     // sitting on an error. Admin calls are excluded: they carry a different kind of token and
     // handle their own 401 (see app/admin/page.tsx). Wrong-password errors are 400s, not 401s.
     if (response.status === 401 && !path.startsWith('/admin') && typeof window !== 'undefined') {
@@ -119,11 +119,12 @@ export function deliverOrder(token: string, orderId: string): Promise<{ order: F
 }
 
 // --- Accounts ------------------------------------------------------------
-// signup and login are the only calls a seller makes with no session yet; both hand back the
-// feedToken that is the session from then on.
+// Calls a seller makes with no session yet. Login and the signup-confirmation link hand back the
+// sessionToken that is this device's session from then on. Signup itself does not: it only sends
+// the confirmation email.
 
 export interface AuthResult {
-  feedToken: string;
+  sessionToken: string;
   seller: { id: string; shopName: string; status: SellerStatus };
 }
 
@@ -137,12 +138,66 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
   return response.json();
 }
 
-export function signupSeller(input: { email: string; password: string; shopName: string }): Promise<AuthResult> {
+/** Always the same answer, whether or not the email already has an account: "check your inbox". */
+export function signupSeller(input: { email: string; password: string; shopName: string }): Promise<{ ok: true; message: string }> {
   return postJson('/auth/signup', input);
+}
+
+/**
+ * Spends the link from a confirmation email. The signup link also returns the new shop's first
+ * session (`sessionToken`); the link from the reminder banner or an address change only confirms.
+ */
+export function verifyEmail(token: string): Promise<{ ok: true; alreadyVerified: boolean } & Partial<AuthResult>> {
+  return postJson('/auth/verify-email', { token });
+}
+
+/** Always succeeds with the same answer, so it never reveals which emails have an account. */
+export function forgotPassword(email: string): Promise<{ ok: true; message: string }> {
+  return postJson('/auth/forgot-password', { email });
+}
+
+/** Signs every device out. It does not sign this one in: the person signs in with the new password. */
+export function resetPassword(token: string, newPassword: string): Promise<{ ok: true }> {
+  return postJson('/auth/reset-password', { token, newPassword });
+}
+
+export function resendVerification(token: string): Promise<{ alreadyVerified: boolean }> {
+  return request(token, '/me/verify-email/resend', { method: 'POST' });
 }
 
 export function loginSeller(input: { email: string; password: string }): Promise<AuthResult> {
   return postJson('/auth/login', input);
+}
+
+/** Ends this device's session on the server. Never fails loudly: an already-dead session is fine. */
+export async function logout(token: string): Promise<void> {
+  await fetch(`${DEFAULT_BASE_URL}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+}
+
+export interface DeviceSession {
+  id: string;
+  deviceLabel: string;
+  createdAt: string;
+  lastUsedAt: string;
+  current: boolean;
+}
+
+export function listDevices(token: string): Promise<{ sessions: DeviceSession[] }> {
+  return request(token, '/me/sessions');
+}
+
+export function signOutDevice(token: string, sessionId: string): Promise<{ ok: boolean }> {
+  return request(token, `/me/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
+}
+
+/** Signs out every other device (this one stays signed in). */
+export function signOutOtherDevices(token: string): Promise<{ signedOutDevices: number }> {
+  return request(token, '/me/sessions/revoke-all', { method: 'POST', body: JSON.stringify({}) });
+}
+
+/** A one-time pass for opening the live feed: EventSource cannot send headers, so the URL carries this instead of the session. */
+export function getFeedTicket(token: string): Promise<{ ticket: string; expiresInSeconds: number }> {
+  return request(token, '/feed/sse-ticket', { method: 'POST' });
 }
 
 // --- Onboarding ---------------------------------------------------------
@@ -152,6 +207,11 @@ export function loginSeller(input: { email: string; password: string }): Promise
 async function parseError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => null)) as { error?: string; message?: string } | null;
   return new ApiError(body?.error ?? 'UNKNOWN', body?.message ?? `Request failed (${response.status})`, response.status);
+}
+
+/** Ends this browser's admin session on the server. Never fails loudly: an already-dead session is fine. */
+export async function adminLogout(adminToken: string): Promise<void> {
+  await fetch(`${DEFAULT_BASE_URL}/admin/logout`, { method: 'POST', headers: { Authorization: `Bearer ${adminToken}` } });
 }
 
 export async function adminLogin(email: string, password: string): Promise<{ sessionToken: string; email: string }> {
@@ -180,6 +240,11 @@ export function listAdminSellers(adminToken: string): Promise<{ sellers: AdminSh
 
 export function getAdminOverview(adminToken: string, period?: string): Promise<AdminOverview> {
   return request(adminToken, `/admin/overview${period ? `?period=${encodeURIComponent(period)}` : ''}`);
+}
+
+/** A 30-minute read-only session for looking at a shop as its owner would. */
+export function adminViewAsShop(adminToken: string, sellerId: string): Promise<{ sessionToken: string; expiresAt: string }> {
+  return request(adminToken, `/admin/sellers/${encodeURIComponent(sellerId)}/view-as`, { method: 'POST' });
 }
 
 export function getAdminShop(adminToken: string, sellerId: string): Promise<AdminShopDetail> {
@@ -223,13 +288,13 @@ export function getMe(token: string): Promise<SellerProfile> {
 
 export function updateProfile(
   token: string,
-  patch: { shopName?: string; shopDescription?: string; email?: string },
-): Promise<{ id: string; shopName: string; email: string | null; shopDescription: string }> {
+  patch: { shopName?: string; shopDescription?: string; email?: string; currentPassword?: string },
+): Promise<{ id: string; shopName: string; email: string | null; emailVerified: boolean; shopDescription: string }> {
   return request(token, '/me', { method: 'PATCH', body: JSON.stringify(patch) });
 }
 
-// Both return a session token to keep using: changing the password signs every other device out.
-export function changePassword(token: string, input: { currentPassword: string; newPassword: string }): Promise<{ feedToken: string }> {
+// Changing the password signs every other device out; this device keeps its session.
+export function changePassword(token: string, input: { currentPassword: string; newPassword: string }): Promise<{ signedOutDevices: number }> {
   return request(token, '/me/password', { method: 'POST', body: JSON.stringify(input) });
 }
 

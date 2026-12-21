@@ -21,7 +21,7 @@ function chatAppStatus(kind: ChannelKind, channels: ChannelSummary[], profile: S
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { profile, channels, setToken } = useShop();
+  const { profile, channels, signOut } = useShop();
   const needsYou = useNeedsYouCount();
   const status = profile ? SELLER_STATUS[profile.status] : null;
 
@@ -73,7 +73,7 @@ export function Sidebar() {
           aria-label="Sign out"
           title="Sign out"
           onClick={() => {
-            setToken(null);
+            signOut();
             router.push('/login');
           }}
         >

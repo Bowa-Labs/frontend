@@ -12,12 +12,12 @@ import { useAdmin } from '@/components/admin/AdminProvider';
 import { PlanSheet } from '@/components/admin/PlanSheet';
 import { SuspendSheet } from '@/components/admin/SuspendSheet';
 import { WhatsAppConnectForm } from '@/components/admin/WhatsAppConnectForm';
-import { ApiError, getAdminShop, refreshAdminOwnerBinding, setAdminShopStatus } from '@/lib/apiClient';
+import { ApiError, adminViewAsShop, getAdminShop, refreshAdminOwnerBinding, setAdminShopStatus } from '@/lib/apiClient';
 import { adminMessage } from '@/lib/adminError';
 import { formatMoney } from '@/lib/format';
 import { CHANNEL_KIND, PLAN_NAME, SELLER_STATUS, SETUP_STEP, SUSPENSION_REASON } from '@/lib/labels';
 import { timeAgo, timeLeft } from '@/lib/time';
-import { useFeedToken } from '@/lib/useFeedToken';
+import { useSessionToken } from '@/lib/useSessionToken';
 import type { AdminShopDetail, ChannelSummary, SetupStepKey } from '@/lib/types';
 
 const TRIAL_DAYS = 45; // mirrors TRIAL.days in backend/src/config/plans.ts
@@ -27,7 +27,7 @@ export default function AdminShopPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { token, signOut, refreshOverview } = useAdmin();
-  const { setToken: setSellerToken } = useFeedToken();
+  const { setToken: setSellerToken } = useSessionToken();
 
   const [shop, setShop] = useState<AdminShopDetail | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -71,11 +71,21 @@ export default function AdminShopPage() {
     }
   }
 
-  // Full access, as today: this browser becomes that shop's session. The read-only version is a later tier.
-  function viewAsShop() {
+  // A 30-minute, read-only session for this shop: this browser sees the dashboard as its owner
+  // would, but cannot change anything. The seller's own sessions are never handed out.
+  async function viewAsShop() {
     if (!shop) return;
-    setSellerToken(shop.feedToken);
-    router.push('/home');
+    setBusy(true);
+    setActionError(null);
+    try {
+      const { sessionToken } = await adminViewAsShop(token, shop.id);
+      setSellerToken(sessionToken);
+      router.push('/home');
+    } catch (err) {
+      setActionError(adminMessage(err, "Couldn't open the shop view."));
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (error) {
@@ -119,7 +129,7 @@ export default function AdminShopPage() {
           action={
             <div className="cluster cluster--sm admin-header-actions">
               <span className={`badge badge--${status.tone}`}>{status.label}</span>
-              <button type="button" className="btn btn--primary" onClick={viewAsShop} disabled={closed}>
+              <button type="button" className="btn btn--primary" onClick={() => void viewAsShop()} disabled={closed || busy}>
                 View as shop
               </button>
               {shop.status === 'SUSPENDED' ? (
@@ -202,13 +212,6 @@ export default function AdminShopPage() {
                 <div>
                   <dt>Last buyer chat</dt>
                   <dd>{shop.lastBuyerChatAt ? timeAgo(shop.lastBuyerChatAt) : 'None yet'}</dd>
-                </div>
-                <div>
-                  <dt>Shop key</dt>
-                  <dd className="cluster cluster--sm">
-                    <code>••••{shop.feedToken.slice(-4)}</code>
-                    <CopyButton value={shop.feedToken} label="Copy" className="btn btn--ghost btn--sm" />
-                  </dd>
                 </div>
               </dl>
             </section>

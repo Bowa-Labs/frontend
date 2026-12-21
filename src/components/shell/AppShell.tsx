@@ -7,6 +7,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { ShareLinks } from '@/components/ShareLinks';
 import { GlobalSearch } from './GlobalSearch';
 import { OfflineBanner } from './OfflineBanner';
+import { VerifyEmailBanner } from './VerifyEmailBanner';
 import { useShop } from './ShopProvider';
 import { Sidebar } from './Sidebar';
 import { TabBar } from './TabBar';
@@ -46,6 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <OfflineBanner />
+        <VerifyEmailBanner />
         <main id="main">{children}</main>
         <span className="visually-hidden" aria-live="polite">
           {profile?.shopName}
