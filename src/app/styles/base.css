@@ -35,8 +35,6 @@ body {
   line-height: var(--leading-base);
   font-weight: var(--weight-normal);
   text-size-adjust: 100%;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 img,
@@ -94,8 +92,9 @@ h3 {
 
 @media (min-width: 900px) {
   h1 {
-    font-size: var(--text-3xl);
-    line-height: var(--leading-3xl);
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.02em;
   }
   h2 {
     font-size: var(--text-xl);
@@ -134,7 +133,7 @@ kbd {
 }
 
 /* Minimum tap target (44px = Apple HIG) on every interactive element. */
-:where(button, [role='button'], a.btn, select, summary, .tabbar-item, .file-tile) {
+:where(button, [role='button'], a.btn, select, summary, .tabbar-item) {
   min-block-size: var(--control-min);
 }
 

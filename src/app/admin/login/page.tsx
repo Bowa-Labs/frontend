@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
     <main className="page page--narrow page--centered">
       <div className="card stack">
         <div className="cluster cluster--sm">
-          <h1>Shoply admin</h1>
+          <h1>Bowa admin</h1>
           <span className="badge badge--warning">Team only</span>
         </div>
         {error && <Alert variant="danger">{error}</Alert>}

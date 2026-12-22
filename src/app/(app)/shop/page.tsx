@@ -1,24 +1,26 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useOnboarding } from '@/lib/useOnboarding';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { sellerMessage } from '@/lib/errorMessage';
+import { CHANNEL_KIND } from '@/lib/labels';
 import { Page } from '@/components/shell/Page';
 import { useShop } from '@/components/shell/ShopProvider';
 import { PageSkeleton } from '@/components/ui/PageSkeleton';
 import { Alert } from '@/components/ui/Alert';
+import { CopyButton } from '@/components/ui/CopyButton';
 import { useToast } from '@/components/ui/ToastProvider';
-import { ShareLinks } from '@/components/ShareLinks';
 import { ProfileSection } from '@/components/onboarding/ProfileSection';
-import { PayoutSection } from '@/components/onboarding/PayoutSection';
+import { PaymentsSection } from '@/components/shop/PaymentsSection';
 import { ChatAppsCard } from '@/components/channels/ChannelCards';
 import { AccountSection } from '@/components/shop/AccountSection';
 import { NotificationsSection } from '@/components/shop/NotificationsSection';
 import { UsageSection } from '@/components/shop/UsageSection';
-import { DeleteAccount } from '@/components/shop/DeleteAccount';
+import { SettingsPanel } from '@/components/shop/SettingsPanel';
 import { ShopMenu } from '@/components/shop/ShopMenu';
+import type { ChannelSummary } from '@/lib/types';
 
 const SECTIONS = [
   ['details', 'Shop details'],
@@ -30,43 +32,42 @@ const SECTIONS = [
   ['account', 'Account'],
 ] as const;
 
-export default function ShopPage() {
+/** Where buyers start a chat: one link per connected chat app. */
+function ShopLink({ channels }: { channels: ChannelSummary[] }) {
+  const links = channels.filter((c) => c.buyerLink != null);
+  return (
+    <div className="set-card set-card--form">
+      {links.length === 0 && <p className="text-muted">Your link will show up here once a chat app is connected.</p>}
+      {links.map((channel) => (
+        <div key={channel.routingId} className="set-link">
+          <input readOnly value={channel.buyerLink!} aria-label={`${CHANNEL_KIND[channel.kind]} link`} onFocus={(e) => e.target.select()} />
+          <CopyButton value={channel.buyerLink!} label="Copy link" className="btn btn--secondary" />
+        </div>
+      ))}
+      {links.length > 0 && <p className="field-hint">Put this link in your Instagram or WhatsApp bio. Buyers who tap it start a chat with Bowa.</p>}
+    </div>
+  );
+}
+
+function SettingsContent() {
   const router = useRouter();
-  const [activeSection, setActiveSection] = useState<string>(SECTIONS[0][0]);
-  // On a phone the Shop screen is a list; one section is open at a time. Wide screens show them all.
+  const param = useSearchParams().get('section');
   const isWide = useMediaQuery('(min-width: 900px)');
-  const [phoneSection, setPhoneSection] = useState<string | null>(null);
   const toast = useToast();
-  const { token, setToken, refresh: refreshShop } = useShop();
+  const { token, setToken, signOut, refresh: refreshShop } = useShop();
   const { profile, state, channels, loading, error, refresh: refreshSetup } = useOnboarding(token);
   // The sidebar shows the shop name and chat-app status, so a change here has to reach it too.
   const refresh = async () => {
     await Promise.all([refreshSetup(), refreshShop()]);
   };
 
-
-  // Highlight the sub-nav link for whichever section is nearest the top of the screen.
-  const ready = profile != null && state != null;
-  useEffect(() => {
-    if (!ready) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visible) setActiveSection(visible.target.id);
-      },
-      { rootMargin: '-80px 0px -60% 0px' },
-    );
-    SECTIONS.forEach(([id]) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, [ready]);
-
-  const show = (id: string) => isWide || phoneSection === id;
+  // One section is open at a time, named in the URL. A phone shows the list until one is picked.
+  const picked = SECTIONS.find(([id]) => id === param)?.[0] ?? null;
+  const section = picked ?? (isWide ? 'details' : null);
+  const open = (id: string) => router.push(`/shop?section=${id}`, { scroll: false });
 
   function handleSignOut() {
-    setToken(null);
+    signOut();
     router.push('/login');
   }
 
@@ -76,113 +77,88 @@ export default function ShopPage() {
     router.replace('/login');
   }
 
-
   return (
-    <Page width="wide">
-      <div className="stack">
-        {error != null && (
-          <Alert variant="danger" action={<button className="btn btn--secondary btn--sm" onClick={() => refresh()}>Try again</button>}>
-            {sellerMessage(error, 'Could not load your shop.')}
-          </Alert>
-        )}
+    <Page width="design">
+      {error != null && (
+        <Alert variant="danger" action={<button className="btn btn--secondary btn--sm" onClick={() => refresh()}>Try again</button>}>
+          {sellerMessage(error, 'Could not load your shop.')}
+        </Alert>
+      )}
 
-        {loading && !profile ? (
-          <PageSkeleton />
-        ) : (
-          profile &&
-          state && (
-            <div className="shop-layout">
-              {(isWide || phoneSection == null) && (
-                <div className="shop-side">
-                  <h1 className="shop-title">Shop</h1>
-                  <nav className="subnav" aria-label="Shop sections">
+      {loading && !profile ? (
+        <PageSkeleton />
+      ) : (
+        profile &&
+        state && (
+          <>
+            {(isWide || section == null) && <h1 className="set-title">Settings</h1>}
+            {section == null ? (
+              <div className="stack">
+                <ShopMenu profile={profile} state={state} channels={channels} onOpen={open} />
+              </div>
+            ) : (
+              <div className="set-layout">
+                {isWide ? (
+                  <nav className="set-nav" aria-label="Settings sections">
                     {SECTIONS.map(([id, label]) => (
-                      <a key={id} href={`#${id}`} className="subnav-link" aria-current={activeSection === id ? 'true' : undefined} onClick={() => setActiveSection(id)}>
+                      <button key={id} type="button" aria-current={section === id ? 'true' : undefined} onClick={() => open(id)}>
                         {label}
-                      </a>
+                      </button>
                     ))}
                   </nav>
-                </div>
-              )}
-
-              {!isWide && phoneSection == null ? (
-                <div className="stack">
-                  <ShopMenu profile={profile} state={state} channels={channels} onOpen={setPhoneSection} />
-                  <button type="button" className="btn btn--secondary btn--lg" onClick={handleSignOut}>
-                    Sign out
+                ) : (
+                  <button type="button" className="btn btn--ghost btn--sm self-start" onClick={() => router.push('/shop', { scroll: false })}>
+                    ‹ Settings
                   </button>
-                  <DeleteAccount token={token} onDeleted={handleDeleted} compact />
-                </div>
-              ) : (
-                <div className="shop-sections stack">
-                  {!isWide && (
-                    <button type="button" className="btn btn--ghost btn--sm self-start" onClick={() => setPhoneSection(null)}>
-                      ‹ Shop
-                    </button>
-                  )}
-                  {show('details') && (
-                    <section className="section" id="details">
-                      <ProfileSection token={token} profile={profile} onSaved={refresh} showStatus />
-                    </section>
-                  )}
+                )}
 
-                  {show('chat') && (
-                    <section className="section" id="chat">
+                <div className="set-pane">
+                  {section === 'details' && <ProfileSection token={token} profile={profile} onSaved={refresh} />}
+                  {section === 'chat' && (
+                    <SettingsPanel title="Chat apps" subtitle="Where Bowa talks to your buyers.">
                       <ChatAppsCard token={token} channels={channels} whatsappRequestedAt={profile.whatsappRequestedAt} refresh={refresh} />
-                    </section>
+                    </SettingsPanel>
                   )}
-
-                  {show('payments') && (
-                    <section className="section" id="payments">
-                      <PayoutSection token={token} payoutConfigured={state.payoutConfigured} onChanged={refresh} />
-                    </section>
+                  {section === 'payments' && (
+                    <SettingsPanel title="Payments" subtitle="How buyers pay you, and where the money goes.">
+                      <PaymentsSection token={token} payoutConfigured={state.payoutConfigured} onChanged={refresh} />
+                    </SettingsPanel>
                   )}
-
-                  {show('usage') && (
-                    <section className="section" id="usage">
+                  {section === 'usage' && (
+                    <SettingsPanel title="Plan and usage" subtitle="Your plan and what Bowa has done this month.">
                       <UsageSection token={token} />
-                    </section>
+                    </SettingsPanel>
                   )}
-
-                  {show('notifications') && (
-                    <section className="section" id="notifications">
+                  {section === 'notifications' && (
+                    <SettingsPanel title="Notifications" subtitle="Choose what Bowa tells you about.">
                       <NotificationsSection token={token} />
-                    </section>
+                    </SettingsPanel>
                   )}
-
-                  {show('link') && (
-                    <section className="section" id="link">
-                      <div className="card stack">
-                        <div className="stack stack--xs">
-                          <h2>Your shop link</h2>
-                          <p className="text-secondary">Share this anywhere your buyers are.</p>
-                        </div>
-                        <ShareLinks shopName={profile.shopName} channels={channels} />
-                      </div>
-                    </section>
+                  {section === 'link' && (
+                    <SettingsPanel title="Your shop link" subtitle="Share this so buyers can start a chat with Bowa.">
+                      <ShopLink channels={channels} />
+                    </SettingsPanel>
                   )}
-
-                  {show('account') && (
-                    <section className="section" id="account">
-                      <div className="stack">
-                        <AccountSection token={token} profile={profile} onSaved={refresh} onTokenChanged={setToken} />
-                        {isWide && (
-                          <>
-                            <button type="button" className="btn btn--secondary btn--block" onClick={handleSignOut}>
-                              Sign out
-                            </button>
-                            <DeleteAccount token={token} onDeleted={handleDeleted} />
-                          </>
-                        )}
-                      </div>
-                    </section>
+                  {section === 'account' && (
+                    <SettingsPanel title="Account" subtitle="Your login and shop.">
+                      <AccountSection token={token} profile={profile} onSaved={refresh} onSignOut={handleSignOut} onDeleted={handleDeleted} />
+                    </SettingsPanel>
                   )}
                 </div>
-              )}
-            </div>
-          )
-        )}
-      </div>
+              </div>
+            )}
+          </>
+        )
+      )}
     </Page>
+  );
+}
+
+export default function ShopPage() {
+  // useSearchParams needs a Suspense boundary so the page can still be prerendered.
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <SettingsContent />
+    </Suspense>
   );
 }

@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { SESSION_EXPIRED_EVENT } from './apiClient';
+import { SESSION_EXPIRED_EVENT, logout } from './apiClient';
 
-const STORAGE_KEY = 'shoply_feed_token';
+const STORAGE_KEY = 'shoply_session_token';
 
-export function useFeedToken() {
+export function useSessionToken() {
   const [token, setTokenState] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -36,5 +36,13 @@ export function useFeedToken() {
     setTokenState(next);
   }, []);
 
-  return { token, setToken, hydrated };
+  // Signing out ends this device's session on the server too, not just in the browser. Best effort:
+  // if the request fails the token still leaves this device, and it expires on its own.
+  const signOut = useCallback(() => {
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (current) void logout(current).catch(() => undefined);
+    setToken(null);
+  }, [setToken]);
+
+  return { token, setToken, signOut, hydrated };
 }

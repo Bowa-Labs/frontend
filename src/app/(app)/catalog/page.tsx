@@ -1,110 +1,160 @@
 'use client';
 
-import Link from 'next/link';
-import { useState } from 'react';
+import { Suspense, useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCatalog } from '@/lib/useCatalog';
 import { sellerMessage } from '@/lib/errorMessage';
 import { CATALOG_WARNING } from '@/lib/labels';
-import { updateCatalogItem } from '@/lib/apiClient';
-import { useToast } from '@/components/ui/ToastProvider';
-import type { CatalogItem } from '@/lib/types';
-import { ProductCard, totalStock } from '@/components/catalog/ProductCard';
+import { ProductForm } from '@/components/catalog/ProductForm';
+import { ProductList, type ProductViewMode } from '@/components/catalog/ProductList';
 import { Page } from '@/components/shell/Page';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { useShop } from '@/components/shell/ShopProvider';
 import { Alert } from '@/components/ui/Alert';
+import { Sheet } from '@/components/ui/Sheet';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 
-export default function CatalogPage() {
+// List or grid is remembered on this device.
+const VIEW_KEY = 'bowa.productsView';
+const listeners = new Set<() => void>();
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+const readView = (): ProductViewMode => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list');
+function setView(view: ProductViewMode) {
+  localStorage.setItem(VIEW_KEY, view);
+  listeners.forEach((l) => l());
+}
+
+const VIEWS: Array<{ key: ProductViewMode; label: string; icon: string }> = [
+  { key: 'list', label: 'List view', icon: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01' },
+  { key: 'grid', label: 'Grid view', icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' },
+];
+
+function ProductsContent() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const confirm = useConfirm();
   const { token } = useShop();
-  const toast = useToast();
-  const { items, warnings, loading, error, refresh, patchItem, replaceItem } = useCatalog(token);
+  const { items, warnings, loading, error, refresh } = useCatalog(token);
+  const view = useSyncExternalStore(subscribe, readView, () => 'list' as const);
+  const [query, setQuery] = useState('');
   const [warningDismissed, setWarningDismissed] = useState(false);
-  const [photoNoteDismissed, setPhotoNoteDismissed] = useState(false);
-  const [filter, setFilter] = useState<'all' | 'in' | 'out'>('all');
+  const dirty = useRef(false);
+  const onDirtyChange = useCallback((value: boolean) => {
+    dirty.current = value;
+  }, []);
 
-  const counts = { all: items.length, in: items.filter((i) => totalStock(i) > 0).length, out: items.filter((i) => totalStock(i) === 0).length };
-  const shown = items.filter((i) => (filter === 'in' ? totalStock(i) > 0 : filter === 'out' ? totalStock(i) === 0 : true));
-  const pendingPhotoCount = items.filter((i) => !i.visionReady).length;
-  const photosPending = pendingPhotoCount > 0;
+  // The popup follows the URL: ?item=<id> edits a product, ?new=1 adds one.
+  const openId = params.get('item');
+  const adding = params.get('new') != null;
+  const open = items.find((i) => i.id === openId) ?? null;
 
-  // Flips at once and puts it back if the server says no.
-  async function handleToggle(item: CatalogItem) {
-    const rollback = patchItem(item.id, (i) => ({ ...i, available: !i.available }));
-    try {
-      const res = await updateCatalogItem(token, item.id, { available: !item.available });
-      replaceItem(res.item);
-    } catch (err) {
-      rollback();
-      toast({ tone: 'danger', text: sellerMessage(err, 'Could not update that item.') });
-    }
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = items.filter((i) => {
+    const text = [i.name, i.description, ...i.variants.flatMap((v) => [v.color, v.size, v.sku ?? ''])].join(' ').toLowerCase();
+    return terms.every((t) => text.includes(t));
+  });
+
+  function close() {
+    dirty.current = false;
+    router.replace('/catalog', { scroll: false });
   }
 
+  async function requestClose() {
+    if (dirty.current) {
+      const ok = await confirm({ title: 'Close without saving?', body: "What you've changed will be lost.", confirmLabel: 'Close', cancelLabel: 'Keep editing', tone: 'danger' });
+      if (!ok) return;
+    }
+    close();
+  }
+
+  const addButton = (
+    <button type="button" className="btn btn--primary" onClick={() => router.push('/catalog?new=1', { scroll: false })}>
+      Add product
+    </button>
+  );
 
   return (
-    <Page width="wide">
+    <Page width="design">
       <div className="stack">
-        <PageHeader
-          title="Catalog"
-          subtitle={items.length > 0 ? `${items.length} ${items.length === 1 ? 'item' : 'items'}. This is everything your assistant can sell.` : undefined}
-          action={
-            items.length > 0 ? (
-              <Link href="/catalog/new" className="btn btn--primary">
-                + Add item
-              </Link>
-            ) : undefined
-          }
-        />
+        <PageHeader title="Products" subtitle="Bowa uses this list to answer buyers and take orders." action={addButton} />
 
         {error != null && (
           <Alert variant="danger" action={<button className="btn btn--secondary btn--sm" onClick={() => refresh()}>Try again</button>}>
-            {sellerMessage(error, 'Could not load your catalog.')}
+            {sellerMessage(error, 'Could not load your products.')}
           </Alert>
         )}
-
         {warnings.includes('VISION_CANDIDATE_CAP_EXCEEDED') && !warningDismissed && (
           <Alert variant="warning" flat onDismiss={() => setWarningDismissed(true)}>
             {CATALOG_WARNING.VISION_CANDIDATE_CAP_EXCEEDED}
           </Alert>
         )}
 
-        {photosPending && !photoNoteDismissed && (
-          <Alert variant="warning" flat onDismiss={() => setPhotoNoteDismissed(true)}>
-            Photo matching is still getting ready for {pendingPhotoCount} {pendingPhotoCount === 1 ? 'item' : 'items'}. Buyers can still order {pendingPhotoCount === 1 ? 'it' : 'them'} by name.
-          </Alert>
-        )}
-
-        {items.length > 0 && (
-          <div className="pill-group pill-group--scroll" role="group" aria-label="Filter items">
-            {([['all', 'All'], ['in', 'In stock'], ['out', 'Sold out']] as const).map(([key, label]) => (
-              <button key={key} type="button" className="pill" aria-pressed={filter === key} onClick={() => setFilter(key)}>
-                {label} <span className="pill-count">{counts[key]}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
         {loading && items.length === 0 ? (
-          <div className="grid grid--catalog">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="skeleton skeleton--card product-skeleton" />
-            ))}
-          </div>
+          <PageSkeleton />
         ) : items.length === 0 ? (
           <div className="empty-state">
-            <p className="empty-state-title">Your catalog is empty</p>
-            <p>Add your first item so your assistant can sell it. You&apos;ll need a clear photo, a price, and the sizes or colours you have.</p>
-            <Link href="/catalog/new" className="btn btn--primary">
-              Add your first item
-            </Link>
+            <p className="empty-state-title">No products yet</p>
+            <p>Add your first one so Bowa can sell it. You&apos;ll need a clear photo, a price, and the sizes or colours you have.</p>
+            {addButton}
           </div>
         ) : (
-          <div className="grid grid--catalog">
-            {shown.map((item) => (
-              <ProductCard key={item.id} item={item} onToggleAvailable={handleToggle} />
-            ))}
-          </div>
+          <>
+            <div className="product-tools">
+              <label className="tabs-search">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input type="search" className="input" aria-label="Search products" placeholder="Search products" value={query} onChange={(e) => setQuery(e.target.value)} />
+              </label>
+              <div className="view-toggle" role="group" aria-label="View">
+                {VIEWS.map((v) => (
+                  <button key={v.key} type="button" aria-label={v.label} aria-pressed={view === v.key} onClick={() => setView(v.key)}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d={v.icon} />
+                    </svg>
+                  </button>
+                ))}
+              </div>
+            </div>
+            {shown.length === 0 ? (
+              <div className="empty-state">
+                <p className="empty-state-title">No products here.</p>
+                <p>Nothing matches that search.</p>
+              </div>
+            ) : (
+              <ProductList items={shown} view={view} onOpen={(item) => router.push(`/catalog?item=${item.id}`, { scroll: false })} />
+            )}
+          </>
         )}
       </div>
+
+      <Sheet open={adding || open != null} onClose={() => void requestClose()} title={open ? open.name : 'Add product'} wide>
+        {(adding || open) && token && (
+          <ProductForm
+            key={open?.id ?? 'new'}
+            token={token}
+            item={adding ? null : open}
+            onChanged={refresh}
+            onDone={close}
+            onClose={() => void requestClose()}
+            onDirtyChange={onDirtyChange}
+          />
+        )}
+      </Sheet>
     </Page>
+  );
+}
+
+export default function ProductsPage() {
+  // useSearchParams needs a Suspense boundary so the page can still be prerendered.
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ProductsContent />
+    </Suspense>
   );
 }

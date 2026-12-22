@@ -35,6 +35,8 @@ export interface FeedOrderLine {
 
 export interface FeedOrder {
   _id: string;
+  /** The shop's own order number; null until the order is placed. */
+  number: number | null;
   conversationId: string;
   buyer: {
     waId: string;
@@ -70,6 +72,7 @@ export interface FeedOrder {
 export interface FeedHandoff {
   _id: string;
   conversationId: string;
+  buyerName: string;
   reason: HandoffReason;
   buyerQuestion: string;
   suggestedReply: string | null;
@@ -85,6 +88,8 @@ export interface SellerProfile {
   id: string;
   shopName: string;
   email: string | null;
+  /** False until the owner clicks the link we emailed. Nothing is blocked while it is false: the app only shows a reminder. */
+  emailVerified: boolean;
   shopDescription: string;
   whatsappRequestedAt: string | null;
   status: SellerStatus;
@@ -141,7 +146,7 @@ export interface TrialCounter {
   limit: number;
 }
 
-/** One row of the admin shop list. The feedToken is only on the detail read. */
+/** One row of the admin shop list.  */
 export interface AdminShopRow {
   id: string;
   shopName: string;
@@ -178,7 +183,6 @@ export interface AdminShopDetail {
   trial: (UsageTrial & { orders: TrialCounter; chats: TrialCounter }) | null;
   usage: UsageSummary;
   lastBuyerChatAt: string | null;
-  feedToken: string;
 }
 
 export interface AdminUsageRow {

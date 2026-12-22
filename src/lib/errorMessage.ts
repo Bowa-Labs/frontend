@@ -18,6 +18,8 @@ export function sellerMessage(err: unknown, fallback: string): string {
   }
 
   switch (err.code) {
+    case 'RATE_LIMITED':
+      return isSellerSafe(err.message) ? err.message : 'Too many tries. Wait a minute, then try again.';
     case 'UNAUTHORIZED':
     case 'FORBIDDEN':
       return 'Your sign-in has expired. Please sign in again.';
@@ -59,6 +61,6 @@ function isSellerSafe(message: string): boolean {
  * is written for sellers and safe to show as-is.
  */
 export function authMessage(err: unknown, fallback: string): string {
-  if (err instanceof ApiError && (err.code === 'UNAUTHORIZED' || err.code === 'FORBIDDEN')) return err.message;
+  if (err instanceof ApiError && (err.code === 'UNAUTHORIZED' || err.code === 'FORBIDDEN' || err.code === 'EMAIL_NOT_CONFIRMED' || err.code === 'RATE_LIMITED')) return err.message;
   return sellerMessage(err, fallback);
 }

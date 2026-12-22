@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-// A separate key from the seller's `shoply_feed_token` on purpose: an admin session and a seller
+// A separate key from the seller's `shoply_session_token` on purpose: an admin session and a seller
 // session are different accounts and one must never be read as the other.
 const STORAGE_KEY = 'shoply_admin_token';
 

@@ -5,7 +5,7 @@ import type { ChannelSummary, OnboardingState, SellerProfile } from './types';
 // outside the app and is the step that makes the shop feel real. Connecting a chat app is the
 // hardest step, so it comes once the seller has something to sell.
 export const WIZARD_STEPS = [
-  { id: 'item', title: 'Your first item' },
+  { id: 'item', title: 'Your first product' },
   { id: 'details', title: 'About your shop' },
   { id: 'chat', title: 'Connect your chat app' },
   { id: 'test', title: 'Test it and share' },

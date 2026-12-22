@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ApiError, getAdminOverview } from '@/lib/apiClient';
+import { adminLogout, ApiError, getAdminOverview } from '@/lib/apiClient';
 import type { AdminOverview } from '@/lib/types';
 
 const POLL_MS = 60_000;
@@ -25,8 +25,8 @@ export function useAdmin(): AdminContextValue {
 
 /**
  * What every admin page shares: the session token, the sign-out, and the overview, polled once a
- * minute so the sidebar's "Needs you" counts stay fresh. An expired or replaced admin session (each
- * login replaces the previous one) signs out here, once, for every page.
+ * minute so the sidebar's "Needs you" counts stay fresh. An expired admin session (they last 8 hours)
+ * signs out here, once, for every page. Signing out also ends the session on the server.
  */
 export function AdminProvider({ token, setToken, children }: { token: string; setToken: (token: string | null) => void; children: ReactNode }) {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
@@ -54,9 +54,15 @@ export function AdminProvider({ token, setToken, children }: { token: string; se
     return () => clearInterval(timer);
   }, [refreshOverview]);
 
+  // Safe to call with a session the server already dropped: logging out twice is a no-op there.
+  const signOut = useCallback(() => {
+    void adminLogout(token).catch(() => undefined);
+    setToken(null);
+  }, [token, setToken]);
+
   const value = useMemo<AdminContextValue>(
-    () => ({ token, overview, overviewError, refreshOverview, signOut: () => setToken(null) }),
-    [token, overview, overviewError, refreshOverview, setToken],
+    () => ({ token, overview, overviewError, refreshOverview, signOut }),
+    [token, overview, overviewError, refreshOverview, signOut],
   );
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 }

@@ -42,7 +42,7 @@ export function buildChecklist(state: OnboardingState, profile: SellerProfile, c
     {
       id: 'PROFILE',
       title: 'Your shop details',
-      why: 'Your assistant uses this to describe your shop to buyers.',
+      why: 'Bowa uses this to describe your shop to buyers.',
       done: profileDone,
       required: true,
       actionLabel: profileDone ? 'Edit' : 'Add details',
@@ -59,12 +59,12 @@ export function buildChecklist(state: OnboardingState, profile: SellerProfile, c
     },
     {
       id: 'CATALOG',
-      title: 'Add your first item',
-      why: 'Your assistant can only sell what\'s in your catalog.',
+      title: 'Add your first product',
+      why: 'Bowa can only sell what\'s in your products.',
       done: catalogDone,
       required: true,
-      actionLabel: 'Add an item',
-      actionTarget: '/catalog/new',
+      actionLabel: 'Add a product',
+      actionTarget: '/catalog?new=1',
     },
     {
       id: 'PAYOUT',

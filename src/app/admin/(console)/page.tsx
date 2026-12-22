@@ -16,7 +16,7 @@ const FUNNEL_LABEL: Record<AdminOverview['funnel'][number]['key'], string> = {
   signedUp: 'Signed up',
   profile: 'Profile done',
   channel: 'Chat app connected',
-  catalog: 'Catalog added',
+  catalog: 'Products added',
   payout: 'Payout set',
   activated: 'Live',
 };
