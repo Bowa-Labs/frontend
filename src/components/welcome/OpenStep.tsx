@@ -59,12 +59,12 @@ export function OpenStep({
           </svg>
         </span>
         <span className="badge badge--accent">Open for orders</span>
-        <StepHeading title="Your shop is open">Buyers can message your shop now and your assistant will answer them. Anything it can&apos;t handle shows up in your queue.</StepHeading>
+        <StepHeading title="Your shop is open">Buyers can message your shop now and Bowa will answer them. Anything it can&apos;t handle shows up in your queue.</StepHeading>
         <div className="step-panel">
           <p className="label">Share your link</p>
           <ShareLinks shopName={shopName} channels={channels} />
         </div>
-        <Link href="/home" className="btn btn--primary btn--lg btn--block">
+        <Link href="/orders" className="btn btn--primary btn--lg btn--block">
           Go to my shop
         </Link>
         <p className="text-sm text-muted">Bank payout isn&apos;t needed to open. You can add it any time from Home.</p>
@@ -74,7 +74,7 @@ export function OpenStep({
 
   return (
     <div className="step step--card step--560">
-      <StepHeading title="Ready to open?">Once your shop is open, buyers who message it get answers from your assistant.</StepHeading>
+      <StepHeading title="Ready to open?">Once your shop is open, buyers who message it get answers from Bowa.</StepHeading>
 
       {!state.ready && (
         <Alert variant="warning" title="A few things are still missing">

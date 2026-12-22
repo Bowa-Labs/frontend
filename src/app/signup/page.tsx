@@ -25,7 +25,7 @@ export default function SignupPage() {
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   useEffect(() => {
-    if (hydrated && token) router.replace('/home');
+    if (hydrated && token) router.replace('/orders');
   }, [hydrated, token, router]);
 
   const canSubmit = shopName.trim() !== '' && email.trim() !== '' && password.length >= MIN_PASSWORD_LENGTH;

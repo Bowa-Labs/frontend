@@ -1,24 +1,19 @@
 import Link from 'next/link';
 
 /**
- * The shoply wordmark: a lowercase name with a small accent dot. Set in Outfit via the
- * `--font-wordmark` variable (see app/layout.tsx); the styles live in components.css.
- * With an `href` it is a link (the shell uses it to go home); without one it is plain text.
+ * The Bowa logo (public/bowa-logo.png, from the design canvas). With an `href` it is a link (the
+ * shell uses it to go to Orders); without one it is just the picture.
  */
 export function Wordmark({ size = 'md', href }: { size?: 'sm' | 'md' | 'lg'; href?: string }) {
-  const inner = (
-    <>
-      <span className="wordmark-dot" aria-hidden="true" />
-      shoply
-    </>
-  );
+  // eslint-disable-next-line @next/next/no-img-element -- a small fixed local file, nothing to optimise
+  const logo = <img src="/bowa-logo.png" alt="Bowa" width={427} height={128} />;
   const className = `wordmark wordmark--${size}`;
   if (href) {
     return (
-      <Link href={href} className={className} aria-label="shoply home">
-        {inner}
+      <Link href={href} className={className} aria-label="Bowa orders">
+        {logo}
       </Link>
     );
   }
-  return <span className={className}>{inner}</span>;
+  return <span className={className}>{logo}</span>;
 }

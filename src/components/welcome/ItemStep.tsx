@@ -13,13 +13,13 @@ export function ItemStep({ token, itemDone, refresh, onNext }: { token: string; 
   if (itemDone && !addingAnother) {
     return (
       <div className="step step--card">
-        <StepHeading title="Your first item is in" />
+        <StepHeading title="Your first product is in" />
         <div className="alert alert--success">
-          <div className="alert-body">Your assistant can already sell it. You can add the rest of your catalog any time.</div>
+          <div className="alert-body">Bowa can already sell it. You can add the rest of your products any time.</div>
         </div>
         <StepFooter>
           <button type="button" className="btn btn--secondary btn--lg" onClick={() => setAddingAnother(true)}>
-            Add another item
+            Add another product
           </button>
           <button type="button" className="btn btn--primary btn--lg" onClick={onNext}>
             Continue
@@ -31,13 +31,13 @@ export function ItemStep({ token, itemDone, refresh, onNext }: { token: string; 
 
   return (
     <div className="step step--card">
-      <StepHeading title="Add your first item">Start with a photo. Your assistant sells what&apos;s in your catalog, and matches buyers&apos; screenshots to your photos.</StepHeading>
+      <StepHeading title="Add your first product">Start with a photo. Bowa sells what&apos;s in your list, and matches buyers&apos; screenshots to your photos.</StepHeading>
       <NewItemForm
         token={token}
         submitLabel="Save and continue"
         layout="split"
         onCreated={async ({ name, notes }) => {
-          toast({ tone: 'success', text: notes.length > 0 ? `"${name}" added. ${notes.join(' ')}` : `"${name}" is in your catalog.` });
+          toast({ tone: 'success', text: notes.length > 0 ? `"${name}" added. ${notes.join(' ')}` : `"${name}" is in your products.` });
           await refresh();
           setAddingAnother(false);
           onNext();

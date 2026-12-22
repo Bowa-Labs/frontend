@@ -28,7 +28,7 @@ export function NewItemForm({
   token,
   onCreated,
   onDirtyChange,
-  submitLabel = 'Add item',
+  submitLabel = 'Add product',
   layout = 'stacked',
 }: {
   token: string;
@@ -108,7 +108,7 @@ export function NewItemForm({
   // any ref access reachable from render, even inside a closure that isn't called yet). The refs
   // are only read inside focusFirstProblem(), called from the submit handler.
   const problemMessages: string[] = [];
-  if (!name.trim()) problemMessages.push('Give your item a name.');
+  if (!name.trim()) problemMessages.push('Give your product a name.');
   if (description.trim().length < MIN_ITEM_DESCRIPTION) {
     problemMessages.push(`Say a bit more — at least ${MIN_ITEM_DESCRIPTION} characters, and mention the colour.`);
   }
@@ -119,7 +119,7 @@ export function NewItemForm({
     problemMessages.push('Add at least one size or colour, with how many you have.');
   }
   if (!file) {
-    problemMessages.push('Add a photo — buyers match items by photo.');
+    problemMessages.push('Add a photo — buyers match products by photo.');
   }
 
   function focusFirstProblem() {
@@ -160,7 +160,7 @@ export function NewItemForm({
 
   return (
     <div className="stack">
-    {error != null && <Alert variant="danger">{sellerMessage(error, 'Could not add that item.')}</Alert>}
+    {error != null && <Alert variant="danger">{sellerMessage(error, 'Could not add that product.')}</Alert>}
     {touched && summary.length > 0 && (
       <Alert variant="warning" title="Almost there — fix these first:">
         <ul className="stack stack--xs">
@@ -188,7 +188,7 @@ export function NewItemForm({
                   </svg>
                 </span>
                 <span className="photo-drop-title">{preparingPhoto ? 'Preparing…' : 'Take a photo or choose one'}</span>
-                <span className="photo-drop-hint">Clear, well-lit, one item. JPG, PNG or WebP, under 8 MB.</span>
+                <span className="photo-drop-hint">Clear, well-lit, one product. JPG, PNG or WebP, under 8 MB.</span>
               </>
             )}
             <input type="file" accept={ACCEPT_ATTR} onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)} />
@@ -211,7 +211,7 @@ export function NewItemForm({
 
           <div className="field">
             <label className="field-label" htmlFor="item-price">
-              Price (GHS)
+              Price (GH₵)
             </label>
             <input id="item-price" ref={priceRef} className="input" type="number" inputMode="decimal" min="0" step="0.01" placeholder="0.00" value={basePriceMajor} onChange={(e) => setBasePriceMajor(e.target.value)} />
           </div>

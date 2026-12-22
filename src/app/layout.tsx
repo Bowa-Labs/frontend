@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono, Outfit } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
 import { ToastProvider } from '@/components/ui/ToastProvider';
 import { ConfirmProvider } from '@/components/ui/ConfirmProvider';
 
 // Self-hosted by next/font (no runtime request to Google). Geist is the UI text face, Geist Mono is
-// for links and codes, and Outfit is used only for the "shoply" wordmark.
+// for links and codes.
 const geist = Geist({
   subsets: ['latin'],
   display: 'swap',
@@ -17,18 +17,11 @@ const geistMono = Geist_Mono({
   display: 'swap',
   variable: '--font-mono',
 });
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['700'],
-  display: 'swap',
-  variable: '--font-wordmark',
-});
-
 export const metadata: Metadata = {
-  title: { default: 'Shoply — your shop', template: '%s · Shoply' },
-  description: 'Your catalog, your orders, and anything your assistant needs you for.',
-  applicationName: 'Shoply',
-  appleWebApp: { capable: true, title: 'Shoply', statusBarStyle: 'default' },
+  title: { default: 'Bowa — your shop', template: '%s · Bowa' },
+  description: 'Your products, your orders, and anything Bowa needs you for.',
+  applicationName: 'Bowa',
+  appleWebApp: { capable: true, title: 'Bowa', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
 };
 
@@ -40,12 +33,12 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   // Light mode only for now — see tokens.css. Revisit once a real theme toggle exists.
   colorScheme: 'light',
-  themeColor: '#f6f6f7',
+  themeColor: '#fafafa',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${outfit.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
       <body>
         <ServiceWorkerRegistration />
         <ToastProvider>

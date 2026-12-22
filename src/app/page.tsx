@@ -13,7 +13,7 @@ export default function HomeRedirect() {
   const { token, hydrated } = useSessionToken();
 
   useEffect(() => {
-    if (hydrated) router.replace(token ? '/home' : '/login');
+    if (hydrated) router.replace(token ? '/orders' : '/login');
   }, [hydrated, token, router]);
 
   return (

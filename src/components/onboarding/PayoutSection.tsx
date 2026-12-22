@@ -9,7 +9,8 @@ import type { Bank } from '@/lib/types';
 
 type BankListState = { status: 'loading' } | { status: 'ready'; banks: Bank[] } | { status: 'error'; error: unknown };
 
-export function PayoutSection({ token, payoutConfigured, onChanged }: { token: string; payoutConfigured: boolean; onChanged: () => void }) {
+/** `bare` leaves out the card and heading, for a popup that already has them. */
+export function PayoutSection({ token, payoutConfigured, onChanged, bare = false }: { token: string; payoutConfigured: boolean; onChanged: () => void; bare?: boolean }) {
   const toast = useToast();
   const [bankList, setBankList] = useState<BankListState>({ status: 'loading' });
   const [businessName, setBusinessName] = useState('');
@@ -54,8 +55,8 @@ export function PayoutSection({ token, payoutConfigured, onChanged }: { token: s
   const submitReason = !businessName.trim() ? null : !bankCode ? 'Pick a bank first.' : !accountNumber.trim() ? 'Enter an account number.' : null;
 
   return (
-    <div id="payout" className="card stack">
-      <h2>Payments</h2>
+    <div id="payout" className={bare ? 'stack' : 'card stack'}>
+      {!bare && <h2>Payments</h2>}
       <p className="text-secondary">Buyer payments only reach your bank once this is set.</p>
 
       {(payoutConfigured || saved) && (

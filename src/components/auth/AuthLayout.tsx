@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Wordmark } from '@/components/ui/Wordmark';
 
-const SETUP_STEPS = ['Add your first item with a photo', 'Tell us about your shop', 'Connect Telegram or WhatsApp', 'Test it, share your link, open'];
+const SETUP_STEPS = ['Add your first product with a photo', 'Tell us about your shop', 'Connect Telegram or WhatsApp', 'Test it, share your link, open'];
 
 function CheckIcon({ size }: { size: number }) {
   return (
@@ -17,15 +17,15 @@ function ChatPreview() {
     <div className="auth-preview" aria-hidden="true">
       <p className="auth-bubble auth-bubble--buyer">Hi! Do you have the tan block heel in size 39?</p>
       <p className="auth-bubble auth-bubble--shop">
-        <span className="auth-bubble-who">Your assistant</span>
-        Yes! GHS 280. I can hold it for you. Want me to send a payment link?
+        <span className="auth-bubble-who">Bowa</span>
+        Yes! GH₵ 280. I can hold it for you. Want me to send a payment link?
       </p>
       <div className="auth-paid">
         <span className="auth-paid-mark">
           <CheckIcon size={16} />
         </span>
         <div>
-          <p className="auth-paid-title">Abena paid GHS 280.00</p>
+          <p className="auth-paid-title">Abena paid GH₵ 280</p>
           <p className="auth-paid-note">Ready to send</p>
         </div>
       </div>
@@ -70,9 +70,9 @@ export function AuthLayout({ variant, title, subtitle, children }: { variant: 'l
       <aside className="auth-panel">
         <div className="auth-panel-inner">
           <div>
-            <p className="auth-panel-title">{variant === 'login' ? 'Let your assistant take the orders.' : 'Set up once. Sell all day.'}</p>
+            <p className="auth-panel-title">{variant === 'login' ? 'Let Bowa take the orders.' : 'Set up once. Sell all day.'}</p>
             <p className="auth-panel-lead">
-              {variant === 'login' ? "It answers buyers in your chats, and asks you only when it's unsure." : 'Add an item, connect your chat app, and your shop is open.'}
+              {variant === 'login' ? "It answers buyers in your chats, and asks you only when it's unsure." : 'Add a product, connect your chat app, and your shop is open.'}
             </p>
           </div>
           {variant === 'login' ? <ChatPreview /> : <SetupPreview />}
@@ -82,7 +82,7 @@ export function AuthLayout({ variant, title, subtitle, children }: { variant: 'l
       {variant === 'login' && (
         <div className="auth-sheet" aria-hidden="true">
           <p className="auth-bubble auth-bubble--buyer">Do you have the tan block heel in 39?</p>
-          <p className="auth-bubble auth-bubble--shop">Yes! GHS 280. Want a payment link?</p>
+          <p className="auth-bubble auth-bubble--shop">Yes! GH₵ 280. Want a payment link?</p>
         </div>
       )}
     </div>

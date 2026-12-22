@@ -19,9 +19,9 @@
   color-scheme: light;
 
   /* surfaces — layered so cards read as objects, not a colour-run canvas */
-  --color-canvas: #f6f6f7;
+  --color-canvas: #fafafa;
   --color-surface: #ffffff;
-  --color-surface-sunken: #f1f1f3;
+  --color-surface-sunken: #f4f4f5;
   --color-surface-hover: #f4f4f5;
   --color-overlay: rgb(24 24 27 / 0.45);
 
@@ -37,25 +37,24 @@
   --color-border: #d4d4d8;
   --color-border-strong: #b4b4bc;
 
-  /* primary — near-black. The main action on a screen is ink, not the accent, so the accent
-     stays rare enough to mean "look here". */
-  --color-primary-fill: #18181b;
-  --color-primary-fill-hover: #27272a;
-  --color-primary-fill-active: #3f3f46;
+  /* primary — cobalt, like every "you can act here" control. One primary button per screen. */
+  --color-primary-fill: #2457f5;
+  --color-primary-fill-hover: #1d47cc;
+  --color-primary-fill-active: #1a3fb0;
   --color-on-primary-fill: #ffffff;
 
-  /* accent — Shoply cobalt: links, progress, selection, "to send", the logo dot */
-  --color-accent: #2f54a8;
-  --color-accent-fill: #2f54a8;
-  --color-accent-fill-hover: #264489;
-  --color-accent-fill-active: #1f376f;
+  /* accent — Bowa cobalt: links, progress, selection, "to send" */
+  --color-accent: #2457f5;
+  --color-accent-fill: #2457f5;
+  --color-accent-fill-hover: #1d47cc;
+  --color-accent-fill-active: #1a3fb0;
   --color-on-accent-fill: #ffffff;
-  --color-accent-soft: #e9eef8;
-  --color-on-accent-soft: #254283;
-  --color-accent-border: #b5c4e6;
+  --color-accent-soft: #e6ecfe;
+  --color-on-accent-soft: #1e3fa8;
+  --color-accent-border: #b9c8fb;
   /* translucent accent for chips and badges, so it sits on white or on grey */
-  --color-accent-tint: rgb(47 84 168 / 0.12);
-  --color-accent-tint-soft: rgb(47 84 168 / 0.1);
+  --color-accent-tint: rgb(36 87 245 / 0.12);
+  --color-accent-tint-soft: rgb(36 87 245 / 0.1);
 
   /* warm placeholders for items with no photo yet */
   --color-photo-1: #efe7dc;
@@ -65,12 +64,12 @@
 
   /* semantic. Positive states ("paid", "connected", "open") use the accent family with a check
      icon rather than green: the product's look has no green, and an icon carries the meaning. */
-  --color-success: #2f54a8;
-  --color-success-fill: #2f54a8;
+  --color-success: #2457f5;
+  --color-success-fill: #2457f5;
   --color-on-success-fill: #ffffff;
-  --color-success-soft: #e9eef8;
-  --color-on-success-soft: #254283;
-  --color-success-border: #b5c4e6;
+  --color-success-soft: #e6ecfe;
+  --color-on-success-soft: #1e3fa8;
+  --color-success-border: #b9c8fb;
 
   --color-warning: #92400e;
   --color-warning-fill: #b45309;
@@ -86,7 +85,11 @@
   --color-on-danger-soft: #8a1a11;
   --color-danger-border: #f1c9c4;
 
-  --color-focus: #2f54a8;
+  /* green is only for a finished order (the "Delivered" tag) */
+  --color-done-soft: #dcfce7;
+  --color-on-done-soft: #166534;
+
+  --color-focus: #2457f5;
   --color-focus-halo: #ffffff;
 
   --shadow-md: 0 4px 12px -2px rgb(24 24 27 / 0.08), 0 12px 24px -8px rgb(24 24 27 / 0.14);
@@ -136,7 +139,7 @@
 
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 20px;
   --radius-full: 999px;
@@ -159,7 +162,7 @@
   --input-h: 3rem;
   --input-fs: 1rem; /* MUST stay >= 16px below 900px — iOS Safari zooms on focus otherwise */
   --tabbar-h: 56px;
-  --sidebar-w: 240px;
+  --sidebar-w: 232px;
   --page-max: 68rem;
   --page-max-narrow: 30rem;
   --page-max-wide: 80rem;

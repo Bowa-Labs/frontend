@@ -34,7 +34,7 @@ export function DetailsStep({ token, profile, refresh, onBack, onNext }: { token
 
   return (
     <div className="step step--card step--560">
-      <StepHeading title="Tell us about your shop">Your assistant uses this to describe your shop to buyers.</StepHeading>
+      <StepHeading title="Tell us about your shop">Bowa uses this to describe your shop to buyers.</StepHeading>
       {error != null && <Alert variant="danger">{sellerMessage(error, 'Could not save your shop details.')}</Alert>}
       <div className="field">
         <label className="field-label" htmlFor="wizard-shop-name">

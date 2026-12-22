@@ -14,16 +14,16 @@ export function useFeed(): FeedData {
   return value;
 }
 
-/** How many things are waiting on the seller right now — the number on Home's tab. */
-export function useNeedsYouCount(): number {
-  const { orders, handoffs, conversations } = useFeed();
-  return useMemo(() => buildInbox(orders, handoffs, conversations).length, [orders, handoffs, conversations]);
+/** Buyers waiting on the seller (questions and taken-over chats), the number on the Inbox tab. Parcels to send belong to Orders. */
+export function useInboxCount(): number {
+  const { handoffs, conversations } = useFeed();
+  return useMemo(() => buildInbox(handoffs, conversations).length, [handoffs, conversations]);
 }
 
 /**
  * One live feed of orders and assistant questions for the whole signed-in app. It lives in the
  * (app) layout, next to ShopProvider, so there is a single stream and a single copy of the data:
- * moving between Home and Orders no longer drops the connection and refetches, and an order that
+ * moving between Inbox and Orders no longer drops the connection and refetches, and an order that
  * arrives while the seller is on any page is already there when they switch.
  *
  * The orders API only serves an open shop (it answers 403 to anyone else, and so does the stream),
