@@ -19,7 +19,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (hydrated && token) router.replace('/home');
+    if (hydrated && token) router.replace('/orders');
   }, [hydrated, token, router]);
 
   async function handleSubmit(event: React.FormEvent) {
@@ -29,7 +29,7 @@ export default function LoginPage() {
     try {
       const { sessionToken } = await loginSeller({ email: email.trim(), password });
       setToken(sessionToken);
-      router.replace('/home');
+      router.replace('/orders');
     } catch (err) {
       setError(authMessage(err, 'Could not sign you in.'));
       setSubmitting(false);
@@ -68,7 +68,7 @@ export default function LoginPage() {
       </form>
 
       <p className="auth-switch">
-        New to shoply? <Link href="/signup">Create your shop</Link>
+        New to Bowa? <Link href="/signup">Create your shop</Link>
       </p>
     </AuthLayout>
   );

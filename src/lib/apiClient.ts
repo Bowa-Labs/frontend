@@ -65,7 +65,7 @@ export function getOrders(token: string, status?: string, limit?: number): Promi
   return request(token, `/feed/orders${query}`);
 }
 
-export function getConversationMessages(token: string, conversationId: string): Promise<{ messages: TranscriptMessage[]; mode: ConversationMode }> {
+export function getConversationMessages(token: string, conversationId: string): Promise<{ messages: TranscriptMessage[]; mode: ConversationMode; buyer: { name: string; channel: 'whatsapp' | 'telegram' } }> {
   return request(token, `/feed/conversations/${encodeURIComponent(conversationId)}/messages`);
 }
 

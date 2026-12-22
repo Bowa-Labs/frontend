@@ -80,7 +80,7 @@ export default function AdminShopPage() {
     try {
       const { sessionToken } = await adminViewAsShop(token, shop.id);
       setSellerToken(sessionToken);
-      router.push('/home');
+      router.push('/orders');
     } catch (err) {
       setActionError(adminMessage(err, "Couldn't open the shop view."));
     } finally {
@@ -236,12 +236,12 @@ function stepDetail(key: SetupStepKey, done: boolean, shop: AdminShopDetail): st
       if (done) return "Alerts reach the seller's own chat.";
       return active.length > 0 ? "The seller hasn't linked their own chat, so order alerts have nowhere to go. Issue a link under Chat apps." : 'Needs a chat app first.';
     case 'catalog':
-      if (done) return `${shop.catalog.items} items, ${shop.catalog.variants} variants.`;
-      return shop.catalog.items > 0 ? `${shop.catalog.items} items, but none is ready: it needs stock and a photo the assistant can match.` : 'No items yet.';
+      if (done) return `${shop.catalog.items} products, ${shop.catalog.variants} variants.`;
+      return shop.catalog.items > 0 ? `${shop.catalog.items} products, but none is ready: it needs stock and a photo Bowa can match.` : 'No products yet.';
     case 'payout':
       return done ? 'Settlement account set.' : 'No settlement account set. Only the seller can add this. It does not block going live.';
     case 'activated':
-      return done ? `Live since ${shop.activatedAt ? date(shop.activatedAt) : 'earlier'}.` : 'The seller opens the shop once profile, chat app and catalog are done.';
+      return done ? `Live since ${shop.activatedAt ? date(shop.activatedAt) : 'earlier'}.` : 'The seller opens the shop once profile, chat app and products are done.';
   }
 }
 

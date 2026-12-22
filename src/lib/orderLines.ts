@@ -13,6 +13,19 @@ export function orderTitle(order: WithLines): string {
   return others.length === 0 ? first.item.nameSnapshot : `${first.item.nameSnapshot} + ${others.length} more`;
 }
 
+/** The table's item column: "Leather Slides, size 40". */
+export function orderItem(order: WithLines): string {
+  const [first, ...others] = order.lines;
+  if (!first || others.length > 0) return orderTitle(order);
+  const size = first.variant.size.toLowerCase() === 'one size' ? '' : `, size ${first.variant.size}`;
+  return `${first.item.nameSnapshot}${size}${first.qty > 1 ? ` × ${first.qty}` : ''}`;
+}
+
+/** "Order #1047". */
+export function orderName(order: { number: number | null }): string {
+  return order.number == null ? 'Order' : `Order #${order.number}`;
+}
+
 /** "Black, 39 × 1" for one item, "3 items" for several. */
 export function orderSummary(order: WithLines): string {
   const [first, ...others] = order.lines;

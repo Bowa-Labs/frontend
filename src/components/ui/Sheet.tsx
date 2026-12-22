@@ -5,9 +5,8 @@ import type { ReactNode } from 'react';
 
 /** A <dialog>-based sheet: slides up from the bottom on mobile, centred modal at >=900px (see
  * .sheet/.sheet-panel in components.css). Handles open/close sync, Escape-to-cancel, and
- * backdrop-click-to-close. With `drawer`, wide screens get a full-height panel on the right
- * instead of a centred modal. */
-export function Sheet({ open, onClose, title, drawer = false, children }: { open: boolean; onClose: () => void; title?: string; drawer?: boolean; children: ReactNode }) {
+ * backdrop-click-to-close. `wide` gives the centred modal more room. */
+export function Sheet({ open, onClose, title, wide = false, children }: { open: boolean; onClose: () => void; title?: string; wide?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -20,7 +19,7 @@ export function Sheet({ open, onClose, title, drawer = false, children }: { open
   return (
     <dialog
       ref={ref}
-      className={`sheet${drawer ? ' sheet--drawer' : ''}`}
+      className={`sheet${wide ? ' sheet--wide' : ''}`}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();

@@ -18,13 +18,6 @@
   white-space: nowrap;
   min-inline-size: 0;
 }
-.grow {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-}
-.mt-auto {
-  margin-block-start: auto;
-}
 
 .toast-region {
   position: fixed;

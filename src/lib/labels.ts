@@ -3,15 +3,15 @@
 
 import type { AttentionKind, ChannelKind, HandoffReason, OrderStatus, PlanTier, SellerStatus, SetupStepKey, SuspensionReason } from './types';
 
-export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'muted';
+export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'muted' | 'outline' | 'done';
 
 // `chip` is the short form for dense lists; `label` is the full phrase for a detail view.
 export const ORDER_STATUS: Record<OrderStatus, { label: string; chip: string; tone: Tone; hint: string }> = {
   DRAFT: { label: 'Not confirmed yet', chip: 'Draft', tone: 'muted', hint: "The buyer hasn't finished ordering." },
-  AWAITING_PAYMENT: { label: 'Waiting for payment', chip: 'Unpaid', tone: 'warning', hint: 'Stock is held for this buyer until they pay.' },
-  PAID: { label: 'Paid — ready to send', chip: 'To send', tone: 'success', hint: 'Money received. Pack it and send it out.' },
-  DISPATCHED: { label: 'On the way', chip: 'On the way', tone: 'info', hint: 'Sent to the buyer.' },
-  DELIVERED: { label: 'Delivered', chip: 'Delivered', tone: 'muted', hint: 'Done.' },
+  AWAITING_PAYMENT: { label: 'Waiting for payment', chip: 'Waiting for payment', tone: 'neutral', hint: 'Stock is held for this buyer until they pay.' },
+  PAID: { label: 'Paid — ready to send', chip: 'To send', tone: 'info', hint: 'Money received. Pack it and send it out.' },
+  DISPATCHED: { label: 'Sent', chip: 'Sent', tone: 'outline', hint: 'Sent to the buyer.' },
+  DELIVERED: { label: 'Delivered', chip: 'Delivered', tone: 'done', hint: 'Done.' },
   CANCELLED: { label: 'Cancelled', chip: 'Cancelled', tone: 'danger', hint: "This order won't go ahead." },
   EXPIRED: { label: 'Expired', chip: 'Expired', tone: 'danger', hint: "The buyer didn't pay in time. Stock is back." },
 };
@@ -54,11 +54,11 @@ export const HANDOFF_REASON: Record<HandoffReason, string> = {
   COMPLAINT: 'Complaint',
   MONEY_DISPUTE: 'Payment problem',
   OUT_OF_CATALOG: "Asked for something you don't stock",
-  UNSUPPORTED_REQUEST: "Your assistant can't handle this one",
+  UNSUPPORTED_REQUEST: "Bowa can't handle this one",
   GUARDRAIL: 'Needs your approval',
-  LOW_CONFIDENCE_MATCH: 'Not sure which item they mean',
-  NO_MATCH: "Couldn't find their photo in your catalog",
-  REPLY_FAILED: "Your assistant couldn't reply to this buyer",
+  LOW_CONFIDENCE_MATCH: 'Not sure which product they mean',
+  NO_MATCH: "Couldn't find their photo in your products",
+  REPLY_FAILED: "Bowa couldn't reply to this buyer",
   TRIAL_ENDED: 'Free trial ended — a buyer needs you',
   SHOP_PAUSED: 'Your shop is paused — a buyer needs you',
 };
@@ -66,13 +66,13 @@ export const HANDOFF_REASON: Record<HandoffReason, string> = {
 // Codes returned by GET /catalog/items's `warnings` array.
 export const CATALOG_WARNING: Record<string, string> = {
   VISION_CANDIDATE_CAP_EXCEEDED:
-    'Photo matching currently checks 6 of your items at a time. Buyers can still order everything by name — we\'re working on lifting this.',
+    'Photo matching currently checks 6 of your products at a time. Buyers can still order everything by name — we\'re working on lifting this.',
 };
 
 // The vision pipeline's "not ready" state, shown on a catalog item.
 export const PHOTO_PROCESSING = {
   label: 'Photo still processing',
-  hint: "Buyers can't match this item by photo yet. Usually under a minute.",
+  hint: "Buyers can't match this product by photo yet. Usually under a minute.",
 };
 
 export const STOCK_LOST_ALERT = 'Paid, but you marked this size sold out. Sort this with the buyer.';
@@ -101,7 +101,7 @@ export const SETUP_STEP: Record<SetupStepKey, string> = {
   profile: 'Shop profile',
   channel: 'Chat app connected',
   owner: 'Owner linked',
-  catalog: 'Catalog added',
+  catalog: 'Products added',
   payout: 'Payout set',
   activated: 'Live',
 };

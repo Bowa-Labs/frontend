@@ -49,7 +49,7 @@ export default function AdminUsagePage() {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `shoply-usage-${period}.csv`;
+    link.download = `bowa-usage-${period}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

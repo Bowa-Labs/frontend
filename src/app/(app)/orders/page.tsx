@@ -6,29 +6,41 @@ import { ApiError } from '@/lib/apiClient';
 import { formatMoney } from '@/lib/format';
 import { ORDER_STATUS } from '@/lib/labels';
 import { sellerMessage } from '@/lib/errorMessage';
-import { orderPhoto, orderSummary, orderTitle } from '@/lib/orderLines';
-import { timeAgoShort } from '@/lib/time';
+import { orderItem, orderPhoto, orderTitle } from '@/lib/orderLines';
+import { clockTime, dayLabel, timeAgoShort } from '@/lib/time';
+import { useOnboarding } from '@/lib/useOnboarding';
 import { useNow } from '@/lib/useNow';
-import { useMediaQuery } from '@/lib/useMediaQuery';
 import { Page } from '@/components/shell/Page';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { useShop } from '@/components/shell/ShopProvider';
 import { useFeed } from '@/components/shell/FeedProvider';
 import { OrderDetail } from '@/components/orders/OrderDetail';
+import { GreetingBand } from '@/components/orders/GreetingBand';
+import { FinishSetup } from '@/components/orders/FinishSetup';
 import { PageSkeleton } from '@/components/ui/PageSkeleton';
 import { Alert } from '@/components/ui/Alert';
 import { Sheet } from '@/components/ui/Sheet';
 import type { FeedOrder } from '@/lib/types';
 
-type OrderFilter = 'all' | 'active' | 'send' | 'unpaid' | 'done';
+type OrderFilter = 'all' | 'send' | 'unpaid' | 'done';
 
 const FILTERS: Array<{ key: OrderFilter; label: string; test: (o: FeedOrder) => boolean }> = [
   { key: 'all', label: 'All', test: () => true },
-  { key: 'active', label: 'Active', test: (o) => o.status === 'AWAITING_PAYMENT' || o.status === 'PAID' || o.status === 'DISPATCHED' },
   { key: 'send', label: 'To send', test: (o) => o.status === 'PAID' },
-  { key: 'unpaid', label: 'Unpaid', test: (o) => o.status === 'AWAITING_PAYMENT' },
-  { key: 'done', label: 'Completed', test: (o) => o.status === 'DELIVERED' },
+  { key: 'unpaid', label: 'Waiting for payment', test: (o) => o.status === 'AWAITING_PAYMENT' },
+  { key: 'done', label: 'Delivered', test: (o) => o.status === 'DELIVERED' },
 ];
+
+/** Every word typed has to appear in the order: a buyer's name, "1047" or "#1047". */
+function matchesSearch(o: FeedOrder, query: string): boolean {
+  const text = [o.number != null ? `#${o.number}` : '', o.delivery.name, o.buyer.name, o.buyer.phone, o.delivery.phone].filter(Boolean).join(' ').toLowerCase();
+  return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
+
+/** "Today, 10:05" */
+function placedAt(o: FeedOrder, now: number): string {
+  return `${dayLabel(o.createdAt, now)}, ${clockTime(o.createdAt)}`;
+}
 
 function buyerName(o: FeedOrder): string {
   return o.delivery.name || o.buyer.name || 'Buyer';
@@ -39,20 +51,25 @@ function buyerWhere(o: FeedOrder): string {
   return [buyerName(o), o.delivery.area].filter(Boolean).join(' · ');
 }
 
+/** A paid order whose stock has gone can't just be sent, so it says so instead of "To send". */
+function StatusBadge({ order }: { order: FeedOrder }) {
+  if (order.fulfillmentRisk === 'STOCK_LOST') return <span className="badge badge--danger">Sold out</span>;
+  return <span className={`badge badge--${ORDER_STATUS[order.status].tone}`}>{ORDER_STATUS[order.status].chip}</span>;
+}
+
 function OrdersContent() {
   const router = useRouter();
   const params = useSearchParams();
   const { token, profile, refresh: refreshShop } = useShop();
+  const setup = useOnboarding(token);
   const now = useNow(30_000);
   const { orders, loading, error, pendingUpdates, applyPending, refresh, patchOrder } = useFeed();
   // Home links here with ?filter=unpaid for "waiting for payment"; anything unrecognised means All.
   const [filter, setFilter] = useState<OrderFilter>(() => FILTERS.find((f) => f.key === params.get('filter'))?.key ?? 'all');
-  // Wide screens keep the selected order beside the list; narrower ones open it in a drawer.
-  const isWide = useMediaQuery('(min-width: 1200px)');
-
-  // The drawer follows ?order=<id> (the search box and links point there), and the seller can also
+  // The popup follows ?order=<id> (the search box and links point there), and the seller can also
   // open one by clicking. A new value in the URL wins; it is read during render rather than in an
-  // effect so the drawer opens on the same pass.
+  // effect so the popup opens on the same pass.
+  const [query, setQuery] = useState('');
   const paramId = params.get('order');
   const [lastParam, setLastParam] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -71,9 +88,8 @@ function OrdersContent() {
 
   const real = orders.filter((o) => o.status !== 'DRAFT');
   const test = FILTERS.find((f) => f.key === filter)!.test;
-  const shown = real.filter(test);
+  const shown = real.filter((o) => test(o) && matchesSearch(o, query));
   const open = real.find((o) => o._id === openId) ?? null;
-  const selected = isWide ? (shown.find((o) => o._id === openId) ?? shown[0] ?? null) : null;
 
   // The sidebar's "to send" badge counts orders, so it has to hear about a change made here.
   function handlePatched(order: FeedOrder) {
@@ -87,9 +103,9 @@ function OrdersContent() {
   }
 
   return (
-    <Page width="wide">
+    <Page width="design">
       <div className="stack">
-        <PageHeader title="Orders" subtitle="Everything buyers have ordered through your chats." />
+        <PageHeader title="Orders" />
 
         {error != null && (
           <Alert variant="danger" action={<button className="btn btn--secondary btn--sm" onClick={() => refresh()}>Try again</button>}>
@@ -101,12 +117,34 @@ function OrdersContent() {
             {pendingUpdates} new update{pendingUpdates === 1 ? '' : 's'} — Show
           </button>
         )}
-        <div className="pill-group pill-group--scroll" role="group" aria-label="Filter orders">
-          {FILTERS.map((f) => (
-            <button key={f.key} type="button" className="pill" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
-              {f.label} <span className="pill-count">{real.filter(f.test).length}</span>
-            </button>
-          ))}
+        {!(loading && orders.length === 0) && <GreetingBand orders={orders} />}
+
+        {token && profile && setup.state && (
+          <FinishSetup token={token} profile={profile} state={setup.state} channels={setup.channels} refresh={setup.refresh} />
+        )}
+
+        <div className="tabs-row">
+          <div className="tabs" role="group" aria-label="Filter orders">
+            {FILTERS.map((f) => (
+              <button key={f.key} type="button" className="tab" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
+                {f.label} <span className="pill-count">{real.filter(f.test).length}</span>
+              </button>
+            ))}
+          </div>
+          <label className="tabs-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              className="input"
+              aria-label="Search orders"
+              placeholder="Search by buyer or order number"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
         </div>
 
         {loading && orders.length === 0 ? (
@@ -114,47 +152,31 @@ function OrdersContent() {
         ) : shown.length === 0 ? (
           <div className="empty-state">
             <p className="empty-state-title">{real.length === 0 ? 'No orders yet.' : 'No orders here.'}</p>
-            <p>{real.length === 0 ? 'When a buyer orders through your chat, it shows up here.' : 'Try another filter.'}</p>
+            <p>{real.length === 0 ? 'When a buyer orders through your chat, it shows up here.' : query ? 'Nothing matches that search.' : 'Try another filter.'}</p>
           </div>
         ) : (
-          <div className="orders-layout">
-            <div className="orders-main">
+          <>
               <section className="order-list" aria-label="Orders">
                 <div className="order-row order-row--head" aria-hidden="true">
-                  <span />
-                  <span>Item</span>
+                  <span>Order</span>
                   <span>Buyer</span>
+                  <span>Item</span>
+                  <span className="order-num">Total</span>
                   <span>Status</span>
-                  <span className="order-num">Amount</span>
-                  <span className="order-num">When</span>
+                  <span>Date</span>
                 </div>
                 <ul className="order-rows">
                   {shown.map((o) => (
                     <li key={o._id}>
-                      <button type="button" className="order-row" aria-current={o._id === (selected?._id ?? openId) ? 'true' : undefined} onClick={() => setOpenId(o._id)}>
-                        <span className="tile tile--44" aria-hidden="true">
-                          {orderPhoto(o) ? (
-                            // eslint-disable-next-line @next/next/no-img-element -- seller-uploaded R2 URL, not a local/optimizable asset
-                            <img src={orderPhoto(o) ?? ''} alt="" />
-                          ) : (
-                            <svg viewBox="0 0 48 48" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M12 18h24l2.5 22h-29L12 18z" />
-                              <path d="M18 18a6 6 0 0 1 12 0" />
-                            </svg>
-                          )}
-                        </span>
-                        <span className="order-main">
-                          <span className="truncate order-name">{orderTitle(o)}</span>
-                          <span className="truncate order-sub">
-                            {orderSummary(o)}
-                          </span>
-                        </span>
-                        <span className="order-buyer truncate">{buyerWhere(o)}</span>
-                        <span className="order-status">
-                          <span className={`badge badge--${ORDER_STATUS[o.status].tone}`}>{ORDER_STATUS[o.status].chip}</span>
-                        </span>
+                      <button type="button" className="order-row" onClick={() => setOpenId(o._id)}>
+                        <span className="order-id tabular">{o.number != null ? `#${o.number}` : '—'}</span>
+                        <span className="order-buyer truncate">{buyerName(o)}</span>
+                        <span className="truncate">{orderItem(o)}</span>
                         <span className="order-num order-total tabular">{formatMoney(o.total, o.currency)}</span>
-                        <span className="order-num order-when">{now != null ? timeAgoShort(o.createdAt, now) : ''}</span>
+                        <span>
+                          <StatusBadge order={o} />
+                        </span>
+                        <span className="order-when">{now != null ? placedAt(o, now) : ''}</span>
                       </button>
                     </li>
                   ))}
@@ -179,30 +201,23 @@ function OrdersContent() {
                       <span className="order-main">
                         <span className="truncate order-name">{orderTitle(o)}</span>
                         <span className="truncate order-sub">
-                          {buyerWhere(o)} · {formatMoney(o.total, o.currency)}
+                          {o.number != null ? `#${o.number} · ` : ''}{buyerWhere(o)} · {formatMoney(o.total, o.currency)}
                         </span>
+                        <StatusBadge order={o} />
                       </span>
                       <span className="queue-row-side">
-                        <span className={`badge badge--${ORDER_STATUS[o.status].tone}`}>{ORDER_STATUS[o.status].chip}</span>
                         <span className="queue-row-time tabular">{now != null ? timeAgoShort(o.createdAt, now) : ''}</span>
                       </span>
                     </button>
                   </li>
                 ))}
               </ul>
-            </div>
-
-            {isWide && selected && token && (
-              <aside className="card orders-aside" aria-label="Order details">
-                <OrderDetail key={selected._id} order={selected} token={token} onPatched={handlePatched} />
-              </aside>
-            )}
-          </div>
+          </>
         )}
       </div>
 
-      <Sheet open={!isWide && open != null} onClose={close} title="Order details" drawer>
-        {open && token && <OrderDetail key={open._id} order={open} token={token} onPatched={handlePatched} />}
+      <Sheet open={open != null} onClose={close} title="Order details" wide>
+        {open && token && <OrderDetail key={open._id} order={open} token={token} onPatched={handlePatched} onClose={close} />}
       </Sheet>
     </Page>
   );

@@ -7,28 +7,69 @@ import { sellerMessage } from '@/lib/errorMessage';
 import { PasswordField } from '@/components/auth/PasswordField';
 import { useToast } from '@/components/ui/ToastProvider';
 import { Alert } from '@/components/ui/Alert';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { Sheet } from '@/components/ui/Sheet';
+import { DeleteAccount } from './DeleteAccount';
+import { SettingsRow } from './SettingsPanel';
 import type { SellerProfile } from '@/lib/types';
 
 const MIN_PASSWORD_LENGTH = 8; // mirrors backend/src/lib/password.ts
+
+const EDITORS = { email: 'Change your email', password: 'Change your password', devices: 'Signed-in devices' } as const;
 
 export function AccountSection({
   token,
   profile,
   onSaved,
+  onSignOut,
+  onDeleted,
 }: {
   token: string;
   profile: SellerProfile;
   onSaved: () => void;
+  onSignOut: () => void;
+  onDeleted: () => void;
 }) {
+  const [editing, setEditing] = useState<keyof typeof EDITORS | null>(null);
+  const change = (key: keyof typeof EDITORS, label: string) => (
+    <button type="button" className="btn btn--secondary" onClick={() => setEditing(key)}>
+      {label}
+    </button>
+  );
+
   return (
-    <div className="card stack">
-      <h2>Account</h2>
-      <ThemeToggle />
-      <EmailForm token={token} email={profile.email ?? ''} onSaved={onSaved} />
-      <PasswordForm token={token} />
-      <DevicesList token={token} />
-    </div>
+    <>
+      <div className="set-card">
+        <SettingsRow title="Email" note={profile.email ?? 'None yet'}>
+          {change('email', 'Change')}
+        </SettingsRow>
+        <SettingsRow title="Password" note="Choose a new password">
+          {change('password', 'Change')}
+        </SettingsRow>
+        <SettingsRow title="Signed-in devices" note="Where your shop is signed in">
+          {change('devices', 'View')}
+        </SettingsRow>
+        <SettingsRow title="Sign out" note="Sign out of Bowa on this device">
+          <button type="button" className="btn btn--secondary" onClick={onSignOut}>
+            Sign out
+          </button>
+        </SettingsRow>
+        <SettingsRow title="Delete shop" note="Your shop stops answering buyers and you can't sign in again">
+          <DeleteAccount token={token} onDeleted={onDeleted} />
+        </SettingsRow>
+      </div>
+
+      <Sheet open={editing != null} onClose={() => setEditing(null)} title={editing ? EDITORS[editing] : 'Account'}>
+        <div className="stack">
+          <h2>{editing && EDITORS[editing]}</h2>
+          {editing === 'email' && <EmailForm token={token} email={profile.email ?? ''} onSaved={onSaved} />}
+          {editing === 'password' && <PasswordForm token={token} />}
+          {editing === 'devices' && <DevicesList token={token} />}
+          <button type="button" className="btn btn--ghost self-start" onClick={() => setEditing(null)}>
+            Close
+          </button>
+        </div>
+      </Sheet>
+    </>
   );
 }
 
@@ -101,7 +142,6 @@ function PasswordForm({ token }: { token: string }) {
 
   return (
     <form onSubmit={handleSubmit} className="stack stack--sm">
-      <h3>Change password</h3>
       {error != null && <Alert variant="danger">{sellerMessage(error, 'Could not change your password.')}</Alert>}
       <PasswordField id="account-current-password" label="Current password" value={currentPassword} onChange={setCurrentPassword} autoComplete="current-password" />
       <PasswordField
@@ -172,7 +212,6 @@ function DevicesList({ token }: { token: string }) {
 
   return (
     <div className="stack stack--sm">
-      <h3>Where you&apos;re signed in</h3>
       {error != null && <Alert variant="danger">{sellerMessage(error, 'Could not load your devices.')}</Alert>}
       {devices && (
         <ul className="stack stack--xs">

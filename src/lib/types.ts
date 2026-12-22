@@ -35,6 +35,8 @@ export interface FeedOrderLine {
 
 export interface FeedOrder {
   _id: string;
+  /** The shop's own order number; null until the order is placed. */
+  number: number | null;
   conversationId: string;
   buyer: {
     waId: string;
@@ -70,6 +72,7 @@ export interface FeedOrder {
 export interface FeedHandoff {
   _id: string;
   conversationId: string;
+  buyerName: string;
   reason: HandoffReason;
   buyerQuestion: string;
   suggestedReply: string | null;

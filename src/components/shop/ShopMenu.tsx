@@ -10,8 +10,8 @@ const CHEVRON = (
 );
 
 /**
- * The phone's Shop screen: who you are, then a list that opens one section at a time. Wide screens
- * show every section on one page instead (see the Shop page).
+ * The phone's Settings screen: who you are, then a list that opens one section at a time. Wide
+ * screens keep the list beside the open section instead (see the Shop page).
  */
 export function ShopMenu({
   profile,

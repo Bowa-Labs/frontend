@@ -1,7 +1,8 @@
 export function formatMoney(minor: number, currency = 'GHS'): string {
   const major = minor / 100;
-  const formatted = major.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${currency} ${formatted}`;
+  const digits = minor % 100 === 0 ? 0 : 2;
+  const formatted = major.toLocaleString('en-GH', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return `${currency === 'GHS' ? 'GH₵' : currency} ${formatted}`;
 }
 
 export function telHref(phone: string): string {

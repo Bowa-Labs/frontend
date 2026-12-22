@@ -43,8 +43,8 @@ export function SuspendSheet({ open, onClose, token, shopId, shopName, onDone }:
         </div>
         <ul className="admin-bullets text-secondary">
           <li>The seller can&apos;t sign in.</li>
-          <li>Buyers who message the shop are handed to the seller instead of the assistant.</li>
-          <li>Nothing is deleted. Catalog, orders and chats stay as they are.</li>
+          <li>Buyers who message the shop are handed to the seller instead of Bowa.</li>
+          <li>Nothing is deleted. Products, orders and chats stay as they are.</li>
         </ul>
         {error && <Alert variant="danger">{error}</Alert>}
         <div className="field">

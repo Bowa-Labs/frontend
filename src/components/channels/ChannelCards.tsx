@@ -6,6 +6,7 @@ import { sellerMessage } from '@/lib/errorMessage';
 import { channelFallbackName } from '@/lib/labels';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
+import { SettingsRow } from '@/components/shop/SettingsPanel';
 import { Alert } from '@/components/ui/Alert';
 import type { ChannelSummary } from '@/lib/types';
 
@@ -237,7 +238,7 @@ function ChannelState({ canDisconnect = false, ...props }: ChannelStateProps) {
   );
 }
 
-export function DisconnectButton({ token, channel, refresh, inline = false }: { token: string; channel: ChannelSummary; refresh: () => Promise<void>; inline?: boolean }) {
+function DisconnectButton({ token, channel, refresh }: { token: string; channel: ChannelSummary; refresh: () => Promise<void> }) {
   const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -269,7 +270,7 @@ export function DisconnectButton({ token, channel, refresh, inline = false }: { 
   return (
     <>
       {error != null && <Alert variant="danger">{sellerMessage(error, 'Could not disconnect that.')}</Alert>}
-      <button type="button" className={inline ? 'btn btn--secondary' : 'btn btn--secondary btn--sm self-start'} onClick={handleDisconnect} disabled={busy}>
+      <button type="button" className="btn btn--secondary self-start" onClick={handleDisconnect} disabled={busy}>
         {busy ? 'Disconnecting…' : 'Disconnect'}
       </button>
     </>
@@ -277,39 +278,7 @@ export function DisconnectButton({ token, channel, refresh, inline = false }: { 
 }
 
 
-// --- The Shop page's single "Chat apps" card: one row per app ----------------
-
-function RowIcon({ on }: { on: boolean }) {
-  return (
-    <span className={`channel-row-icon${on ? ' channel-row-icon--on' : ''}`} aria-hidden="true">
-      {on ? (
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12l5 5 9-10" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      )}
-    </span>
-  );
-}
-
-function ChannelRow({ on, title, note, action, children }: { on: boolean; title: string; note: string; action?: React.ReactNode; children?: React.ReactNode }) {
-  return (
-    <div className="channel-row">
-      <div className="channel-row-main">
-        <RowIcon on={on} />
-        <div className="channel-row-text">
-          <p className="channel-row-title">{title}</p>
-          <p className="channel-row-note">{note}</p>
-        </div>
-        {action}
-      </div>
-      {children}
-    </div>
-  );
-}
+// --- The Settings "Chat apps" card: one row per app --------------------------
 
 /** Telegram and WhatsApp in one card, a row each: what's connected, and the one thing to do next. */
 export function ChatAppsCard({ token, channels, whatsappRequestedAt, refresh }: { token: string; channels: ChannelSummary[]; whatsappRequestedAt: string | null; refresh: () => Promise<void> }) {
@@ -334,58 +303,60 @@ export function ChatAppsCard({ token, channels, whatsappRequestedAt, refresh }: 
     }
   }
 
-  const nameOf = (c: ChannelSummary) => c.displayName ?? channelFallbackName(c.kind);
+  const connected = (channel: ChannelSummary) => (
+    <SettingsRow title={channel.kind === 'telegram' ? 'Telegram' : 'WhatsApp'} note={`${channel.displayName ?? channelFallbackName(channel.kind)} · Bowa answers buyers here`}>
+      <span className="badge badge--done">Connected</span>
+      <DisconnectButton token={token} channel={channel} refresh={refresh} />
+    </SettingsRow>
+  );
+
+  const unfinished = (channel: ChannelSummary) => (
+    <>
+      <SettingsRow title={channel.kind === 'telegram' ? 'Telegram' : 'WhatsApp'} note="One more step to finish." />
+      <div className="set-body">
+        <ChannelStatus token={token} channel={channel} refresh={refresh} />
+      </div>
+    </>
+  );
 
   return (
-    <div className="card stack">
-      <h2>Chat apps</h2>
-
+    <div className="set-card">
       {telegram?.sellerContactId ? (
-        <ChannelRow on title={`Telegram · ${nameOf(telegram)}`} note="Connected. Order alerts arrive here." action={<DisconnectButton token={token} channel={telegram} refresh={refresh} inline />} />
+        connected(telegram)
       ) : telegram ? (
-        <ChannelRow on={false} title={`Telegram · ${nameOf(telegram)}`} note="One more step to finish.">
-          <ChannelStatus token={token} channel={telegram} refresh={refresh} />
-        </ChannelRow>
+        unfinished(telegram)
       ) : (
-        <ChannelRow
-          on={false}
-          title="Telegram"
-          note="Connect it with a bot token. You do this one yourself."
-          action={
+        <>
+          <SettingsRow title="Telegram" note="Connect it with a bot token. You do this one yourself.">
             <button type="button" className="btn btn--secondary" aria-expanded={connectOpen} onClick={() => setConnectOpen((o) => !o)}>
               {connectOpen ? 'Close' : 'Connect'}
             </button>
-          }
-        >
+          </SettingsRow>
           {connectOpen && (
-            <div className="stack channel-row-body">
+            <div className="set-body stack">
               <TelegramConnectForm token={token} refresh={refresh} onConnected={() => setConnectOpen(false)} />
             </div>
           )}
-        </ChannelRow>
+        </>
       )}
 
       {whatsapp?.sellerContactId ? (
-        <ChannelRow on title={`WhatsApp · ${nameOf(whatsapp)}`} note="Connected. Order alerts arrive here." action={<DisconnectButton token={token} channel={whatsapp} refresh={refresh} inline />} />
+        connected(whatsapp)
       ) : whatsapp ? (
-        <ChannelRow on={false} title={`WhatsApp · ${nameOf(whatsapp)}`} note="One more step to finish.">
-          <ChannelStatus token={token} channel={whatsapp} refresh={refresh} />
-        </ChannelRow>
+        unfinished(whatsapp)
       ) : whatsappRequestedAt ? (
-        <ChannelRow on={false} title="WhatsApp" note="Requested. Our team will connect your number and message you." />
+        <SettingsRow title="WhatsApp" note="Requested. Our team will connect your number and message you." />
       ) : (
-        <ChannelRow
-          on={false}
-          title="WhatsApp"
-          note="Our team connects it for you."
-          action={
-            <button type="button" className="btn btn--secondary" onClick={handleRequest} disabled={requesting}>
-              {requesting ? 'Sending…' : 'Request WhatsApp'}
-            </button>
-          }
-        >
-          {requestError != null && <Alert variant="danger">{sellerMessage(requestError, 'Could not send your request.')}</Alert>}
-        </ChannelRow>
+        <SettingsRow title="WhatsApp" note="Our team connects it for you.">
+          <button type="button" className="btn btn--secondary" onClick={handleRequest} disabled={requesting}>
+            {requesting ? 'Sending…' : 'Request WhatsApp'}
+          </button>
+        </SettingsRow>
+      )}
+      {requestError != null && (
+        <div className="set-body">
+          <Alert variant="danger">{sellerMessage(requestError, 'Could not send your request.')}</Alert>
+        </div>
       )}
     </div>
   );

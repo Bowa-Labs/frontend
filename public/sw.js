@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shoply-feed-v3';
+const CACHE_NAME = 'bowa-feed-v6';
 const APP_SHELL = ['/', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
 // Web push: an order or a waiting buyer, shown even when the dashboard is closed. The payload is
 // the small JSON the backend builds (services/sellerAlert.service.ts): title, body, url, tag.
 self.addEventListener('push', (event) => {
-  let message = { title: 'Shoply', body: '', url: '/home' };
+  let message = { title: 'Bowa', body: '', url: '/orders' };
   try {
     if (event.data) message = { ...message, ...event.data.json() };
   } catch {
@@ -80,9 +80,9 @@ self.addEventListener('notificationclick', (event) => {
 
   // The url comes from our own server, but a notification is not the place to trust that:
   // anything that is not a page on this site opens the home screen instead.
-  let target = new URL('/home', self.location.origin);
+  let target = new URL('/orders', self.location.origin);
   try {
-    const requested = new URL(event.notification.data?.url ?? '/home', self.location.origin);
+    const requested = new URL(event.notification.data?.url ?? '/orders', self.location.origin);
     if (requested.origin === self.location.origin) target = requested;
   } catch {
     // keep the home screen

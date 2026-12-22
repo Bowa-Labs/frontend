@@ -50,7 +50,7 @@ export default function VerifyEmailPage() {
     return (
       <AuthLayout variant="login" title="Email confirmed" subtitle="Thanks. That's all we needed.">
         <div className="stack">
-          <Link href={state.signedIn ? '/home' : '/login'} className="btn btn--primary btn--lg">
+          <Link href={state.signedIn ? '/orders' : '/login'} className="btn btn--primary btn--lg">
             {state.signedIn ? 'Go to your shop' : 'Sign in'}
           </Link>
         </div>

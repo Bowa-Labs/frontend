@@ -29,7 +29,7 @@ export default function WelcomePage() {
   // refreshes, so finishing the wizard doesn't bounce the seller away from the success screen.
   const alreadyLive = profile?.status === 'LIVE' && !opened;
   useEffect(() => {
-    if (alreadyLive) router.replace('/home');
+    if (alreadyLive) router.replace('/orders');
   }, [alreadyLive, router]);
 
   if (!hydrated) {
