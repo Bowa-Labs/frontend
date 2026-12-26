@@ -3,10 +3,10 @@
 import { formatMoney } from '@/lib/format';
 import { summarize } from '@/lib/summary';
 import { useNow } from '@/lib/useNow';
-import type { FeedOrder } from '@/lib/types';
+import type { ChatsRepliedToday, FeedOrder } from '@/lib/types';
 
-/** The top of Orders: today's date, what is ready to send, and what was paid today. */
-export function GreetingBand({ orders }: { orders: FeedOrder[] }) {
+/** The top of Orders: today's date, what is ready to send, what was paid today and how many chats were replied to. */
+export function GreetingBand({ orders, chatsReplied }: { orders: FeedOrder[]; chatsReplied: ChatsRepliedToday | null }) {
   const now = useNow(60_000);
   // Nothing date-based can be worded until the clock is known (see useNow).
   if (now == null) return <div className="band" aria-hidden="true" />;
@@ -30,9 +30,20 @@ export function GreetingBand({ orders }: { orders: FeedOrder[] }) {
           </p>
         )}
       </div>
-      <div className="band-side">
-        <p className="band-label">Paid today</p>
-        <p className="band-amount tabular">{formatMoney(s.paidToday, s.currency)}</p>
+      <div className="band-figures">
+        <div className="band-side">
+          <p className="band-label">Paid today</p>
+          <p className="band-amount tabular">{formatMoney(s.paidToday, s.currency)}</p>
+        </div>
+        {chatsReplied && (
+          <div className="band-side">
+            <p className="band-label">Chats replied today</p>
+            <p className="band-amount tabular">{chatsReplied.total}</p>
+            <p className="band-small">
+              Bowa {chatsReplied.byBowa} · you {chatsReplied.bySeller}
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

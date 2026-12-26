@@ -63,7 +63,7 @@ function OrdersContent() {
   const { token, profile, refresh: refreshShop } = useShop();
   const setup = useOnboarding(token);
   const now = useNow(30_000);
-  const { orders, loading, error, pendingUpdates, applyPending, refresh, patchOrder } = useFeed();
+  const { orders, chatsReplied, loading, error, pendingUpdates, applyPending, refresh, patchOrder } = useFeed();
   // Home links here with ?filter=unpaid for "waiting for payment"; anything unrecognised means All.
   const [filter, setFilter] = useState<OrderFilter>(() => FILTERS.find((f) => f.key === params.get('filter'))?.key ?? 'all');
   // The popup follows ?order=<id> (the search box and links point there), and the seller can also
@@ -117,7 +117,7 @@ function OrdersContent() {
             {pendingUpdates} new update{pendingUpdates === 1 ? '' : 's'} — Show
           </button>
         )}
-        {!(loading && orders.length === 0) && <GreetingBand orders={orders} />}
+        {!(loading && orders.length === 0) && <GreetingBand orders={orders} chatsReplied={chatsReplied} />}
 
         {token && profile && setup.state && (
           <FinishSetup token={token} profile={profile} state={setup.state} channels={setup.channels} refresh={setup.refresh} />

@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_BASE_URL, getFeedTicket, getHandoffs, getOrders, getTakenOverConversations } from './apiClient';
-import type { FeedConversation, FeedHandoff, FeedOrder } from './types';
+import { DEFAULT_BASE_URL, getChatsRepliedToday, getFeedTicket, getHandoffs, getOrders, getTakenOverConversations } from './apiClient';
+import type { ChatsRepliedToday, FeedConversation, FeedHandoff, FeedOrder } from './types';
 
 // Enough recent orders for Home's day totals and the Orders list, without paging.
 const FEED_ORDER_LIMIT = 200;
@@ -16,6 +16,7 @@ interface FeedSnapshot {
   orders: FeedOrder[];
   handoffs: FeedHandoff[];
   conversations: FeedConversation[];
+  chatsReplied: ChatsRepliedToday | null;
 }
 
 // A refetch triggered by a live event applies immediately only when it's safe to move cards
@@ -45,6 +46,8 @@ export function useFeedData(token: string | null) {
   const [orders, setOrders] = useState<FeedOrder[]>([]);
   const [handoffs, setHandoffs] = useState<FeedHandoff[]>([]);
   const [conversations, setConversations] = useState<FeedConversation[]>([]);
+  // null until known, or when the count could not be fetched: the banner then simply leaves it out.
+  const [chatsReplied, setChatsReplied] = useState<ChatsRepliedToday | null>(null);
   // Goes up on every live "a chat changed" event, so an open chat view knows to fetch its messages again.
   const [conversationTick, setConversationTick] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,6 +66,7 @@ export function useFeedData(token: string | null) {
     setOrders(snapshot.orders);
     setHandoffs(snapshot.handoffs);
     setConversations(snapshot.conversations);
+    setChatsReplied(snapshot.chatsReplied);
     pendingSnapshot.current = null;
     setPendingUpdates(0);
   }, []);
@@ -77,13 +81,15 @@ export function useFeedData(token: string | null) {
       if (background) setRefreshing(true);
       else setLoading(true);
       try {
-        const [ordersRes, handoffsRes, conversationsRes] = await Promise.all([
+        const [ordersRes, handoffsRes, conversationsRes, statsRes] = await Promise.all([
           getOrders(token, undefined, FEED_ORDER_LIMIT),
           getHandoffs(token),
           getTakenOverConversations(token),
+          // A nice-to-have figure: if it fails the rest of the feed still loads.
+          getChatsRepliedToday(token).catch(() => null),
         ]);
         if (mine !== requestSeq.current) return; // a newer request has started; its answer wins
-        const snapshot: FeedSnapshot = { orders: ordersRes.orders, handoffs: handoffsRes.handoffs, conversations: conversationsRes.conversations };
+        const snapshot: FeedSnapshot = { orders: ordersRes.orders, handoffs: handoffsRes.handoffs, conversations: conversationsRes.conversations, chatsReplied: statsRes?.chatsReplied ?? null };
         if (background && !safeToApplyNow()) {
           pendingSnapshot.current = snapshot;
           setPendingUpdates((n) => n + 1);
@@ -93,6 +99,7 @@ export function useFeedData(token: string | null) {
           setOrders(snapshot.orders);
           setHandoffs(snapshot.handoffs);
           setConversations(snapshot.conversations);
+          setChatsReplied(snapshot.chatsReplied);
         }
         loadedOnce.current = true;
         setError(null);
@@ -217,7 +224,7 @@ export function useFeedData(token: string | null) {
     setOrders((current) => current.map((o) => (o._id === order._id ? order : o)));
   }, []);
 
-  return { orders, handoffs, conversations, conversationTick, loading, refreshing, error, pendingUpdates, applyPending, refresh, patchOrder };
+  return { orders, handoffs, conversations, chatsReplied, conversationTick, loading, refreshing, error, pendingUpdates, applyPending, refresh, patchOrder };
 }
 
 export type FeedData = ReturnType<typeof useFeedData>;
