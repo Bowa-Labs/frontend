@@ -16,6 +16,7 @@ import { ProfileSection } from '@/components/onboarding/ProfileSection';
 import { PaymentsSection } from '@/components/shop/PaymentsSection';
 import { ChatAppsCard } from '@/components/channels/ChannelCards';
 import { AccountSection } from '@/components/shop/AccountSection';
+import { InstallCard } from '@/components/InstallCard';
 import { NotificationsSection } from '@/components/shop/NotificationsSection';
 import { UsageSection } from '@/components/shop/UsageSection';
 import { SettingsPanel } from '@/components/shop/SettingsPanel';
@@ -28,6 +29,7 @@ const SECTIONS = [
   ['payments', 'Payments'],
   ['usage', 'Plan and usage'],
   ['notifications', 'Notifications'],
+  ['install', 'Install the app'],
   ['link', 'Your shop link'],
   ['account', 'Account'],
 ] as const;
@@ -132,6 +134,15 @@ function SettingsContent() {
                   {section === 'notifications' && (
                     <SettingsPanel title="Notifications" subtitle="Choose what Bowa tells you about.">
                       <NotificationsSection token={token} channels={channels} refresh={refresh} />
+                    </SettingsPanel>
+                  )}
+                  {section === 'install' && (
+                    <SettingsPanel title="Install the app" subtitle="Add Bowa to this device. Do it on each phone or computer you use.">
+                      <div className="set-card">
+                        <div className="set-body stack">
+                          <InstallCard />
+                        </div>
+                      </div>
                     </SettingsPanel>
                   )}
                   {section === 'link' && (
