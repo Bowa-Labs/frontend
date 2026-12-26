@@ -31,7 +31,7 @@ export function TelegramConnectForm({ token, refresh, onConnected, onCancel }: {
       await connectTelegramChannel(token, botToken.trim());
       setBotToken('');
       onConnected?.();
-      toast({ tone: 'success', text: 'Bot connected. One more tap to finish.' });
+      toast({ tone: 'success', text: 'Bot connected.' });
       await refresh();
     } catch (err) {
       setError(err);
@@ -137,7 +137,7 @@ export function WhatsAppCard({ token, channel, requestedAt, refresh, canDisconne
         <ChannelState token={token} channel={channel} refresh={refresh} canDisconnect={canDisconnect} />
       ) : requestedAt ? (
         <Alert variant="info">
-          Requested. Our team will connect your WhatsApp number and message you. A link will appear here so alerts reach your phone. You can carry on with Telegram meanwhile.
+          Requested. Our team will connect your WhatsApp number and message you. You can carry on with Telegram meanwhile.
         </Alert>
       ) : (
         <>
@@ -152,9 +152,19 @@ export function WhatsAppCard({ token, channel, requestedAt, refresh, canDisconne
   );
 }
 
-// --- A connected channel: bound, waiting for the owner tap, or link expired --------
+// --- A connected channel -----------------------------------------------------
+//
+// Connecting a chat app is all a seller needs for buyers to reach them. Order alerts arrive in the
+// Bowa app, so the seller is NOT asked to tap Start / send a message to bind their own chat — that
+// only comes up if they switch on "Also message my chat app" in Notifications, which shows it with
+// `requireOwnerTap` (see OwnerTapPrompt).
 
-function ChannelStatus({ token, channel, refresh, onReplace }: { token: string; channel: ChannelSummary; refresh: () => Promise<void>; onReplace?: () => void }) {
+/** Asks the seller to finish linking their own chat so alerts can be sent there. Shown only when they have asked for chat alerts. */
+export function OwnerTapPrompt({ token, channel, refresh }: { token: string; channel: ChannelSummary; refresh: () => Promise<void> }) {
+  return <ChannelStatus token={token} channel={channel} refresh={refresh} requireOwnerTap />;
+}
+
+function ChannelStatus({ token, channel, refresh, onReplace, requireOwnerTap = false }: { token: string; channel: ChannelSummary; refresh: () => Promise<void>; onReplace?: () => void; requireOwnerTap?: boolean }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const name = channel.displayName ?? channelFallbackName(channel.kind);
@@ -173,10 +183,10 @@ function ChannelStatus({ token, channel, refresh, onReplace }: { token: string; 
     }
   }
 
-  if (channel.sellerContactId) {
+  if (channel.sellerContactId || !requireOwnerTap) {
     return (
       <div className="stack stack--sm">
-        <Alert variant="success">{name} is connected. Order alerts will arrive here.</Alert>
+        <Alert variant="success">{requireOwnerTap ? `${name} is connected. Order alerts will arrive here too.` : `${name} is connected.`}</Alert>
         {onReplace && (
           <button type="button" className="btn btn--ghost btn--sm self-start" onClick={onReplace}>
             Use a different bot
@@ -310,21 +320,10 @@ export function ChatAppsCard({ token, channels, whatsappRequestedAt, refresh }: 
     </SettingsRow>
   );
 
-  const unfinished = (channel: ChannelSummary) => (
-    <>
-      <SettingsRow title={channel.kind === 'telegram' ? 'Telegram' : 'WhatsApp'} note="One more step to finish." />
-      <div className="set-body">
-        <ChannelStatus token={token} channel={channel} refresh={refresh} />
-      </div>
-    </>
-  );
-
   return (
     <div className="set-card">
-      {telegram?.sellerContactId ? (
+      {telegram ? (
         connected(telegram)
-      ) : telegram ? (
-        unfinished(telegram)
       ) : (
         <>
           <SettingsRow title="Telegram" note="Connect it with a bot token. You do this one yourself.">
@@ -340,10 +339,8 @@ export function ChatAppsCard({ token, channels, whatsappRequestedAt, refresh }: 
         </>
       )}
 
-      {whatsapp?.sellerContactId ? (
+      {whatsapp ? (
         connected(whatsapp)
-      ) : whatsapp ? (
-        unfinished(whatsapp)
       ) : whatsappRequestedAt ? (
         <SettingsRow title="WhatsApp" note="Requested. Our team will connect your number and message you." />
       ) : (

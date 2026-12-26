@@ -31,7 +31,7 @@ export function FinishSetup({
   const [dismissed, setDismissed] = useState(false);
   const whatsapp = channels.find((c) => c.kind === 'whatsapp');
   const payoutPending = !state.payoutConfigured;
-  const whatsappPending = whatsapp?.sellerContactId == null;
+  const whatsappPending = whatsapp == null;
   const pending = Number(payoutPending) + Number(whatsappPending);
 
   if (pending === 0 || dismissed) return null;
