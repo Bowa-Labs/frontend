@@ -25,7 +25,7 @@ export function ShopMenu({
   onOpen: (id: string) => void;
 }) {
   const status = SELLER_STATUS[profile.status];
-  const connected = channels.filter((c) => c.active && c.sellerContactId != null);
+  const connected = channels.filter((c) => c.active);
   const link = channels.find((c) => c.buyerLink != null)?.buyerLink?.replace(/^https?:\/\//, '');
 
   const rows: Array<{ id: string; title: string; note: string; warn?: boolean }> = [

@@ -81,13 +81,13 @@ export default function WelcomePage() {
           chatDone={progress.chat}
           refresh={refresh}
           onBack={() => goTo(STEP.details)}
-          onNext={() => goTo(STEP.payout)}
+          onNext={() => goTo(STEP.alerts)}
           onLater={() => router.push('/catalog')}
         />
       )}
-      {step === STEP.payout && <PayoutStep token={token} payoutDone={progress.payout} refresh={refresh} onBack={() => goTo(STEP.chat)} onNext={() => goTo(STEP.alerts)} />}
-      {step === STEP.alerts && <AlertsStep token={token} onBack={() => goTo(STEP.payout)} onNext={() => goTo(STEP.test)} />}
-      {step === STEP.test && <TestStep token={token} shopName={profile.shopName} channels={channels} onBack={() => goTo(STEP.alerts)} onNext={() => goTo(STEP.open)} />}
+      {step === STEP.alerts && <AlertsStep token={token} onBack={() => goTo(STEP.chat)} onNext={() => goTo(STEP.payout)} />}
+      {step === STEP.payout && <PayoutStep token={token} payoutDone={progress.payout} refresh={refresh} onBack={() => goTo(STEP.alerts)} onNext={() => goTo(STEP.test)} />}
+      {step === STEP.test && <TestStep token={token} shopName={profile.shopName} channels={channels} onBack={() => goTo(STEP.payout)} onNext={() => goTo(STEP.open)} />}
       {step === STEP.open && (
         <OpenStep token={token} shopName={profile.shopName} state={state} channels={channels} opened={opened} refresh={refresh} onOpened={() => setOpened(true)} onBack={() => goTo(STEP.test)} onGoToStep={goTo} />
       )}
