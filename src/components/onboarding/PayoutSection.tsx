@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { createPayout, listBanks } from '@/lib/apiClient';
+import { createPayout, getPayout, listBanks } from '@/lib/apiClient';
 import { sellerMessage } from '@/lib/errorMessage';
 import { useToast } from '@/components/ui/ToastProvider';
 import { Alert } from '@/components/ui/Alert';
@@ -33,6 +33,27 @@ export function PayoutSection({ token, payoutConfigured, onChanged, bare = false
     }
     load();
   }, [loadBanks]);
+
+  // Coming back to details already saved (going back a step, or Settings later): show them filled
+  // in to look at or change, not an empty form.
+  useEffect(() => {
+    if (!payoutConfigured) return;
+    let cancelled = false;
+    getPayout(token)
+      .then((saved) => {
+        if (cancelled || !saved.configured) return;
+        // Never overwrite something the seller has started typing since.
+        setBusinessName((v) => v || saved.businessName);
+        setBankCode((v) => v || saved.bankCode);
+        setAccountNumber((v) => v || saved.accountNumber);
+      })
+      .catch(() => {
+        // The form just stays empty, as before; the "Payout set up" note still shows.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, payoutConfigured]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();

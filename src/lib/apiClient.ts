@@ -332,6 +332,13 @@ export function listBanks(token: string): Promise<{ banks: Bank[] }> {
   return request(token, '/me/payout/banks');
 }
 
+export type SavedPayout = { configured: false } | { configured: true; businessName: string; bankCode: string; accountNumber: string; accountName: string | null };
+
+/** What the seller saved earlier, to show the payout form filled in. */
+export function getPayout(token: string): Promise<SavedPayout> {
+  return request(token, '/me/payout');
+}
+
 export function createPayout(
   token: string,
   input: { businessName: string; bankCode: string; accountNumber: string },
