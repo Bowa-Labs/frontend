@@ -63,6 +63,20 @@ export function usePushNotifications(token: string) {
     start();
   }, [check]);
 
+  // Someone who was sent to system or browser settings to allow notifications comes back to this
+  // page: look again, so "blocked" clears without a reload.
+  useEffect(() => {
+    function recheck() {
+      if (document.visibilityState === 'visible') check().catch(() => {});
+    }
+    document.addEventListener('visibilitychange', recheck);
+    window.addEventListener('focus', recheck);
+    return () => {
+      document.removeEventListener('visibilitychange', recheck);
+      window.removeEventListener('focus', recheck);
+    };
+  }, [check]);
+
   const enable = useCallback(async () => {
     if (!publicKey) return;
     setBusy(true);

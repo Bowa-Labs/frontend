@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { usePushNotifications } from '@/lib/usePushNotifications';
+import { blockedHelp, detectPlatform, isInstalledApp } from '@/lib/pwaInstall';
 import { playTestChime, unlockAlertSound } from '@/lib/alertSound';
 import { sellerMessage } from '@/lib/errorMessage';
 import { Alert } from '@/components/ui/Alert';
@@ -10,7 +11,6 @@ import { StepFooter, StepHeading } from './WizardShell';
 const PROBLEM: Record<string, string> = {
   unavailable: 'Notifications aren’t switched on for Bowa yet. Until they are, you’ll see new orders when you open Bowa.',
   unsupported: 'This browser can’t show notifications. You’ll see new orders when you open Bowa.',
-  blocked: 'Notifications are blocked for Bowa in this browser. Allow them in your browser’s site settings, then come back. Until then, you’ll see new orders when you open Bowa.',
 };
 
 /**
@@ -35,7 +35,7 @@ export function AlertsStep({ token, onBack, onNext }: { token: string; onBack: (
   }
 
   const on = state === 'on';
-  const problem = PROBLEM[state];
+  const problem = state === 'blocked' ? `${blockedHelp(detectPlatform(), isInstalledApp())} Until then, you’ll see new orders when you open Bowa.` : PROBLEM[state];
 
   return (
     <div className="step step--620">
