@@ -2192,7 +2192,6 @@ button.order-row:hover {
   align-self: flex-start;
   padding: 0;
   border: 0;
-  border-block-end: 1px dotted currentColor;
   background: none;
   color: inherit;
   font-family: inherit;
@@ -2289,6 +2288,25 @@ button.order-row:hover {
 
 /* A phone is narrow: smaller shapes so they stay behind the corner, and tabs that scroll quietly. */
 @media (max-width: 899px) {
+  .band {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+  }
+  /* A rule under the message, and a rule between the two figures. */
+  .band-headline {
+    max-inline-size: none;
+    padding-block-end: var(--space-3);
+    border-block-end: 1px solid rgb(255 255 255 / 0.35);
+  }
+  .band-figures {
+    flex-wrap: nowrap;
+    gap: var(--space-4);
+  }
+  .band-side + .band-side {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 1px solid rgb(255 255 255 / 0.35);
+  }
   .band::before {
     inline-size: 140px;
     block-size: 140px;
