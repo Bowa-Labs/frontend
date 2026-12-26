@@ -18,6 +18,7 @@ import { ChatAppsCard } from '@/components/channels/ChannelCards';
 import { AccountSection } from '@/components/shop/AccountSection';
 import { InstallCard } from '@/components/InstallCard';
 import { NotificationsSection } from '@/components/shop/NotificationsSection';
+import { AppearanceSection } from '@/components/shop/AppearanceSection';
 import { UsageSection } from '@/components/shop/UsageSection';
 import { SettingsPanel } from '@/components/shop/SettingsPanel';
 import { ShopMenu } from '@/components/shop/ShopMenu';
@@ -29,6 +30,7 @@ const SECTIONS = [
   ['payments', 'Payments'],
   ['usage', 'Plan and usage'],
   ['notifications', 'Notifications'],
+  ['appearance', 'Appearance'],
   ['install', 'Install the app'],
   ['link', 'Your shop link'],
   ['account', 'Account'],
@@ -134,6 +136,11 @@ function SettingsContent() {
                   {section === 'notifications' && (
                     <SettingsPanel title="Notifications" subtitle="Choose what Bowa tells you about.">
                       <NotificationsSection token={token} channels={channels} refresh={refresh} />
+                    </SettingsPanel>
+                  )}
+                  {section === 'appearance' && (
+                    <SettingsPanel title="Appearance" subtitle="Light, dark, or match this device.">
+                      <AppearanceSection />
                     </SettingsPanel>
                   )}
                   {section === 'install' && (

@@ -34,6 +34,7 @@ export function ShopMenu({
     { id: 'payments', title: 'Payments', note: state.payoutConfigured ? 'Bank details saved' : 'Not set up yet', warn: !state.payoutConfigured },
     { id: 'usage', title: 'Plan and usage', note: 'Orders and chats this month' },
     { id: 'notifications', title: 'Notifications', note: 'Order alerts on this phone' },
+    { id: 'appearance', title: 'Appearance', note: 'Light, dark, or match this device' },
     { id: 'install', title: 'Install the app', note: 'Add Bowa to this device' },
     { id: 'link', title: 'Your shop link', note: link ?? 'Shows once a chat app is connected' },
     { id: 'account', title: 'Account', note: 'Email and password' },
