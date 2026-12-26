@@ -2259,6 +2259,7 @@ button.order-row:hover {
 }
 @media (min-width: 900px) {
   .band {
+    flex-wrap: nowrap;
     min-block-size: 11.875rem;
     padding: var(--space-8);
   }
@@ -2270,6 +2271,8 @@ button.order-row:hover {
   }
   .band-figures {
     flex-wrap: nowrap;
+    flex-shrink: 0;
+    margin-inline-start: auto;
     margin-inline-end: 4rem;
     gap: var(--space-6);
   }
