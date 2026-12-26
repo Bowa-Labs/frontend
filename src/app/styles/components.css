@@ -2192,7 +2192,6 @@ button.order-row:hover {
   align-self: flex-start;
   padding: 0;
   border: 0;
-  border-block-end: 1px dotted currentColor;
   background: none;
   color: inherit;
   font-family: inherit;
