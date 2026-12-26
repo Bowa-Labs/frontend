@@ -253,6 +253,9 @@ export interface CatalogVariant {
   size: string;
   colorKey: string;
   sizeKey: string;
+  /** One two-tone colourway (several colours on the same item), not separate colour options. */
+  multicolor?: boolean;
+  colorParts?: string[];
   stock: number;
   price: number | null; // pesewas; null means it falls back to the item's basePrice
   sku: string | null;
@@ -273,6 +276,7 @@ export interface CatalogItem {
 
 export interface NewVariantInput {
   color: string;
+  multicolor?: boolean;
   size: string;
   stock: number;
   priceMajor?: number | null;
