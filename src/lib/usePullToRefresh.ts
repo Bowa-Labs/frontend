@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 
 /** How far the finger must travel (after damping) before letting go refreshes. */
 const THRESHOLD = 64;
-/** The indicator never travels further than this, however far the finger goes. */
-const MAX_PULL = 96;
+/** The chip never travels further than this, however far the finger goes: it pins here. */
+const MAX_PULL = 64;
 /** Finger movement is damped so the pull feels elastic. */
 const DAMPING = 0.5;
 
