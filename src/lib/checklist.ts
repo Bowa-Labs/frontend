@@ -5,6 +5,8 @@ import type { ChannelSummary, OnboardingState, SellerProfile } from './types';
 // matched by prefix, not parsed.
 export const MIN_SHOP_DESCRIPTION = 20;
 export const MIN_ITEM_DESCRIPTION = 15;
+// Matches DESCRIPTION_MAX_CHARS in the backend: Bowa reads no further than this.
+export const MAX_ITEM_DESCRIPTION = 300;
 
 export type StepId = 'PROFILE' | 'CHANNEL' | 'CATALOG' | 'PAYOUT';
 
