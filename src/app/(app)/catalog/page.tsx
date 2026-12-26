@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/shell/PageHeader';
 import { useShop } from '@/components/shell/ShopProvider';
 import { Alert } from '@/components/ui/Alert';
 import { Sheet } from '@/components/ui/Sheet';
+import { PullToRefresh } from '@/components/ui/PullToRefresh';
 import { PageSkeleton } from '@/components/ui/PageSkeleton';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
@@ -79,6 +80,7 @@ function ProductsContent() {
 
   return (
     <Page width="design">
+      <PullToRefresh onRefresh={refresh} />
       <div className="stack">
         <PageHeader title="Products" subtitle="Bowa uses this list to answer buyers and take orders." action={addButton} />
 

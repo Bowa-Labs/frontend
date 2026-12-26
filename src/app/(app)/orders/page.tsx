@@ -17,6 +17,7 @@ import { useFeed } from '@/components/shell/FeedProvider';
 import { OrderDetail } from '@/components/orders/OrderDetail';
 import { GreetingBand } from '@/components/orders/GreetingBand';
 import { FinishSetup } from '@/components/orders/FinishSetup';
+import { PullToRefresh } from '@/components/ui/PullToRefresh';
 import { PageSkeleton } from '@/components/ui/PageSkeleton';
 import { Alert } from '@/components/ui/Alert';
 import { Sheet } from '@/components/ui/Sheet';
@@ -63,7 +64,7 @@ function OrdersContent() {
   const { token, profile, refresh: refreshShop } = useShop();
   const setup = useOnboarding(token);
   const now = useNow(30_000);
-  const { orders, chatsReplied, loading, error, pendingUpdates, applyPending, refresh, patchOrder } = useFeed();
+  const { orders, chatsReplied, loading, error, pendingUpdates, applyPending, refresh, reload, patchOrder } = useFeed();
   // Home links here with ?filter=unpaid for "waiting for payment"; anything unrecognised means All.
   const [filter, setFilter] = useState<OrderFilter>(() => FILTERS.find((f) => f.key === params.get('filter'))?.key ?? 'all');
   // The popup follows ?order=<id> (the search box and links point there), and the seller can also
@@ -104,6 +105,7 @@ function OrdersContent() {
 
   return (
     <Page width="design">
+      <PullToRefresh onRefresh={reload} />
       <div className="stack">
         <PageHeader title="Orders" />
 

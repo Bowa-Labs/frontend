@@ -10,6 +10,7 @@ import { useFeed } from '@/components/shell/FeedProvider';
 import { ShopStatus } from '@/components/shell/ShopStatus';
 import { InboxList } from '@/components/inbox/InboxList';
 import { Thread } from '@/components/inbox/Thread';
+import { PullToRefresh } from '@/components/ui/PullToRefresh';
 import { PageSkeleton } from '@/components/ui/PageSkeleton';
 import { Alert } from '@/components/ui/Alert';
 
@@ -18,7 +19,7 @@ function InboxContent() {
   const param = useSearchParams().get('conversation');
   const isWide = useMediaQuery('(min-width: 900px)');
   const { token, profile, channels } = useShop();
-  const { handoffs, conversations, loading, error, pendingUpdates, applyPending, refresh } = useFeed();
+  const { handoffs, conversations, loading, error, pendingUpdates, applyPending, refresh, reload } = useFeed();
 
   // Chats only exist for a shop that is open (see the Orders page).
   const shopNotOpen = profile != null && profile.status !== 'LIVE';
@@ -39,6 +40,7 @@ function InboxContent() {
 
   return (
     <div className="inbox">
+      {!selected && <PullToRefresh onRefresh={reload} />}
       {(isWide || !selected) && (
         <section className="inbox-list" aria-label="Chats">
           <header className="inbox-head">
