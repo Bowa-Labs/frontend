@@ -30,11 +30,11 @@ export function TestStep({ token, shopName, channels, onBack, onNext }: { token:
 
   return (
     <div className="step step--620">
-      <StepHeading title="Try it, then share it">Make sure alerts reach you, and get the link buyers use to message your shop.</StepHeading>
+      <StepHeading title="Try it, then share it">Check that your chat app is connected, and get the link buyers use to message your shop.</StepHeading>
 
       <div className="card stack">
         <h2>Send yourself a test</h2>
-        <p className="text-secondary">We&apos;ll send one message to your chat, the way an order alert will arrive.</p>
+        <p className="text-secondary">We&apos;ll send one message to your chat app to check it&apos;s connected. Order alerts themselves arrive in Bowa.</p>
         {error != null && <Alert variant="danger">{sellerMessage(error, "We couldn't send that message.")}</Alert>}
         {reachable.map((channel) => {
           const name = channel.displayName ?? channelFallbackName(channel.kind);
