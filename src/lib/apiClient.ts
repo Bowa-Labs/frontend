@@ -407,7 +407,7 @@ export function updateCatalogVariant(
   token: string,
   itemId: string,
   variantId: string,
-  patch: { color?: string; size?: string; priceMajor?: number | null; sku?: string | null },
+  patch: { color?: string; multicolor?: boolean; size?: string; priceMajor?: number | null; sku?: string | null },
 ): Promise<{ item: CatalogItem }> {
   return request(token, `/catalog/items/${itemId}/variants/${variantId}`, { method: 'PATCH', body: JSON.stringify(patch) });
 }

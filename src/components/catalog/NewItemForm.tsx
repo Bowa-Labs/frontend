@@ -10,12 +10,13 @@ import type { NewVariantInput } from '@/lib/types';
 
 interface VariantRow {
   color: string;
+  multicolor: boolean;
   size: string;
   stock: string;
 }
 
 function emptyRow(): VariantRow {
-  return { color: '', size: '', stock: '' };
+  return { color: '', multicolor: false, size: '', stock: '' };
 }
 
 /**
@@ -102,7 +103,7 @@ export function NewItemForm({
   const priceValue = Number(basePriceMajor);
   const variants: NewVariantInput[] = variantRows
     .filter((row) => row.color.trim() && row.size.trim() && row.stock.trim())
-    .map((row) => ({ color: row.color.trim(), size: row.size.trim(), stock: Number(row.stock) }));
+    .map((row) => ({ color: row.color.trim(), multicolor: row.multicolor, size: row.size.trim(), stock: Number(row.stock) }));
 
   // Plain messages during render (no refs touched here — the lint rule for this codebase flags
   // any ref access reachable from render, even inside a closure that isn't called yet). The refs
@@ -239,14 +240,17 @@ export function NewItemForm({
       <div className="stack stack--sm" ref={variantsRef}>
         <div>
           <p className="field-label">Sizes and colours</p>
-          <p className="field-hint">Add one row for each colour and size you have.</p>
+          <p className="field-hint">Add one row for each colour and size you have. For one item with two colours on it (like a black and white shoe), tick Two-tone and write "Black and white".</p>
         </div>
         <div className="stack stack--sm">
           {variantRows.map((row, index) => (
             <div key={index} className="cluster">
-              <input className="input field--grow" type="text" aria-label="Colour" placeholder="Colour" value={row.color} onChange={(e) => updateRow(index, { color: e.target.value })} />
+              <input className="input field--grow" type="text" aria-label="Colour" placeholder={row.multicolor ? 'Black and white' : 'Colour'} value={row.color} onChange={(e) => updateRow(index, { color: e.target.value })} />
               <input className="input field--grow" type="text" aria-label="Size" placeholder="Size" value={row.size} onChange={(e) => updateRow(index, { size: e.target.value })} />
               <input className="input input--number" type="number" min="0" inputMode="numeric" aria-label="Stock" placeholder="Stock" value={row.stock} onChange={(e) => updateRow(index, { stock: e.target.value })} />
+              <label className="field-hint">
+                <input type="checkbox" checked={row.multicolor} onChange={(e) => updateRow(index, { multicolor: e.target.checked })} /> Two-tone
+              </label>
               {variantRows.length > 1 && (
                 <button type="button" className="btn btn--ghost btn--icon btn--sm" aria-label="Remove this size" onClick={() => removeRow(index)}>
                   ✕
