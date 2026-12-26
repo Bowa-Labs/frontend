@@ -36,6 +36,34 @@ function isIos(): boolean {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
+export type Device = 'iphone' | 'ipad' | 'android' | 'mac' | 'windows' | 'other';
+export type Browser = 'safari' | 'chrome' | 'edge' | 'firefox' | 'samsung' | 'other';
+export interface Platform {
+  device: Device;
+  browser: Browser;
+}
+
+/** The device and browser this page is open in, best-effort from the user agent. */
+export function detectPlatform(): Platform {
+  const ua = navigator.userAgent;
+  // iPadOS 13+ reports itself as a Mac, with a touch screen.
+  const touchMac = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  let device: Device = 'other';
+  if (/iPhone|iPod/.test(ua)) device = 'iphone';
+  else if (/iPad/.test(ua) || touchMac) device = 'ipad';
+  else if (/Android/.test(ua)) device = 'android';
+  else if (/Macintosh|Mac OS X/.test(ua)) device = 'mac';
+  else if (/Windows/.test(ua)) device = 'windows';
+
+  let browser: Browser = 'other';
+  if (/SamsungBrowser/.test(ua)) browser = 'samsung';
+  else if (/EdgiOS|EdgA|Edg\//.test(ua)) browser = 'edge';
+  else if (/FxiOS|Firefox/.test(ua)) browser = 'firefox';
+  else if (/CriOS|Chrome/.test(ua)) browser = 'chrome';
+  else if (/Safari/.test(ua)) browser = 'safari';
+  return { device, browser };
+}
+
 export function isInstalledApp(): boolean {
   return window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
@@ -49,9 +77,13 @@ function current(): InstallState {
 export function usePwaInstall() {
   // 'manual' until the browser has been asked, so the server render and first client render agree.
   const [state, setState] = useState<InstallState>('manual');
+  const [platform, setPlatform] = useState<Platform>({ device: 'other', browser: 'other' });
 
   useEffect(() => {
-    const update = () => setState(current());
+    const update = () => {
+      setState(current());
+      setPlatform(detectPlatform());
+    };
     listeners.add(update);
     update();
     return () => {
@@ -67,5 +99,5 @@ export function usePwaInstall() {
     notify();
   }
 
-  return { state, install };
+  return { state, platform, install };
 }
