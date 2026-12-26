@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { usePushNotifications } from '@/lib/usePushNotifications';
-import { unlockAlertSound } from '@/lib/alertSound';
+import { playTestChime, unlockAlertSound } from '@/lib/alertSound';
 import { sellerMessage } from '@/lib/errorMessage';
 import { Alert } from '@/components/ui/Alert';
 import { StepFooter, StepHeading } from './WizardShell';
@@ -14,7 +14,7 @@ const PROBLEM: Record<string, string> = {
 };
 
 /**
- * Where a seller turns on alerts for the phone in their hand: orders and buyers who need them now
+ * Where a seller turns on alerts for the device in their hand: orders and buyers who need them now
  * arrive here, not in their chat app. On iPhone that means adding Bowa to the Home Screen first.
  * Skippable: they can turn alerts on later in Settings → Notifications, and until then they see orders
  * when they open Bowa. They are not asked to link their own chat app; that only comes up if they switch on chat alerts.
@@ -39,7 +39,7 @@ export function AlertsStep({ token, onBack, onNext }: { token: string; onBack: (
 
   return (
     <div className="step step--620">
-      <StepHeading title="Get alerts on this phone">
+      <StepHeading title="Get alerts on this device">
         When an order is paid or a buyer needs you, Bowa tells you here, even with the app closed. You won’t need to watch your chat app.
       </StepHeading>
 
@@ -56,8 +56,8 @@ export function AlertsStep({ token, onBack, onNext }: { token: string; onBack: (
 
         {(state === 'off' || state === 'on') && (
           <div className="stack stack--sm">
-            <h2>{on ? 'Alerts are on for this phone' : 'Turn on alerts'}</h2>
-            {!on && <p className="text-secondary">Your phone will ask for permission. Tap Allow.</p>}
+            <h2>{on ? 'Alerts are on for this device' : 'Turn on alerts'}</h2>
+            {!on && <p className="text-secondary">Your device will ask for permission. Tap Allow.</p>}
             {!on && (
               <button type="button" className="btn btn--primary btn--lg" disabled={busy} onClick={() => run(enable)}>
                 {busy ? 'Turning on…' : 'Turn on alerts'}
@@ -65,13 +65,14 @@ export function AlertsStep({ token, onBack, onNext }: { token: string; onBack: (
             )}
             {on && (
               <>
-                <p className="text-secondary">Send yourself one now and check it arrives. If it doesn’t, try the Home Screen app or check your phone’s battery settings aren’t stopping Bowa.</p>
+                <p className="text-secondary">Send yourself one now and check it arrives. If it doesn’t, try the Home Screen app or check your device’s battery settings aren’t stopping Bowa.</p>
                 <button
                   type="button"
                   className="btn btn--secondary"
                   disabled={busy}
                   onClick={() =>
                     run(async () => {
+                      void playTestChime();
                       const { delivered } = await test();
                       setTested(delivered > 0 ? 'arrived' : 'missing');
                     })
@@ -79,7 +80,7 @@ export function AlertsStep({ token, onBack, onNext }: { token: string; onBack: (
                 >
                   {tested === 'idle' ? 'Send a test alert' : 'Send another'}
                 </button>
-                {tested === 'arrived' && <p className="sent-note">Sent. Did it show up on your phone? You’re set.</p>}
+                {tested === 'arrived' && <p className="sent-note">Sent. Did it show up on this device? You’re set.</p>}
                 {tested === 'missing' && <Alert variant="warning">It didn’t go through. Try turning alerts off and on again in Settings.</Alert>}
               </>
             )}

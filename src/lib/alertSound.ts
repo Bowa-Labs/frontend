@@ -35,6 +35,12 @@ export function unlockAlertSound(): void {
   void audio()?.resume().catch(() => {});
 }
 
+/** The chime for a test alert: plays even if the seller has turned the sound off, since they asked to hear what an alert is like. Call from a tap. */
+export async function playTestChime(): Promise<void> {
+  await audio()?.resume().catch(() => {});
+  playAlertSound();
+}
+
 export function playAlertSound(): void {
   const ctx = audio();
   if (!ctx || ctx.state !== 'running') return;
