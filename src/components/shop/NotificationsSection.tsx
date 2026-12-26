@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { alertSoundEnabled, playAlertSound, setAlertSoundEnabled, unlockAlertSound } from '@/lib/alertSound';
+import { alertSoundEnabled, playAlertSound, playTestChime, setAlertSoundEnabled, unlockAlertSound } from '@/lib/alertSound';
 import { usePushNotifications } from '@/lib/usePushNotifications';
 import { sellerMessage } from '@/lib/errorMessage';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -11,7 +11,7 @@ import type { ChannelSummary } from '@/lib/types';
 import { SettingsRow } from './SettingsPanel';
 
 /**
- * Where alerts reach the seller: a notification on THIS phone or browser (works with Bowa closed),
+ * Where alerts reach the seller: a notification on THIS device (works with Bowa closed),
  * a chime while Bowa is open, and — only if they want it — a message in their own chat app as well.
  * Chat alerts are off by default; turning them on asks the seller to link their chat with one tap.
  */
@@ -32,6 +32,7 @@ export function NotificationsSection({ token, channels, refresh }: { token: stri
 
   async function handleTest() {
     await run(async () => {
+      void playTestChime();
       const { delivered } = await test();
       toast(
         delivered > 0
