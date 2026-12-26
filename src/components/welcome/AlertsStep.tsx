@@ -20,7 +20,7 @@ const PROBLEM: Record<string, string> = {
  * when they open Bowa. They are not asked to link their own chat app; that only comes up if they switch on chat alerts.
  */
 export function AlertsStep({ token, onBack, onNext }: { token: string; onBack: () => void; onNext: () => void }) {
-  const { state, busy, enable, test } = usePushNotifications(token);
+  const { state, busy, diagnostic, enable, test } = usePushNotifications(token);
   const [error, setError] = useState<unknown>(null);
   const [tested, setTested] = useState<'idle' | 'arrived' | 'missing'>('idle');
 
@@ -35,7 +35,7 @@ export function AlertsStep({ token, onBack, onNext }: { token: string; onBack: (
   }
 
   const on = state === 'on';
-  const problem = state === 'blocked' ? `${blockedHelp(detectPlatform(), isInstalledApp())} Until then, you’ll see new orders when you open Bowa.` : PROBLEM[state];
+  const problem = state === 'blocked' ? `${blockedHelp(detectPlatform(), isInstalledApp())}${diagnostic ? ` (${diagnostic})` : ''} Until then, you’ll see new orders when you open Bowa.` : PROBLEM[state];
 
   return (
     <div className="step step--620">

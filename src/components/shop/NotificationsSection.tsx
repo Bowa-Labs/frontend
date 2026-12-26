@@ -18,7 +18,7 @@ import { SettingsRow } from './SettingsPanel';
  */
 export function NotificationsSection({ token, channels, refresh }: { token: string; channels: ChannelSummary[]; refresh: () => Promise<void> }) {
   const toast = useToast();
-  const { state, busy, enable, disable, test, chatAlerts, setChatAlerts } = usePushNotifications(token);
+  const { state, busy, diagnostic, enable, disable, test, chatAlerts, setChatAlerts } = usePushNotifications(token);
   const [error, setError] = useState<unknown>(null);
   const [sound, setSound] = useState(alertSoundEnabled);
 
@@ -48,7 +48,7 @@ export function NotificationsSection({ token, channels, refresh }: { token: stri
     unavailable: 'Notifications aren’t switched on for Bowa yet. Until then, you’ll see new orders when you open Bowa.',
     unsupported: 'This browser can’t show notifications. Until then, you’ll see new orders when you open Bowa.',
     'needs-install': 'On iPhone, add Bowa to your Home Screen first: tap Share, then “Add to Home Screen”, and open Bowa from there.',
-    blocked: state === 'blocked' ? blockedHelp(detectPlatform(), isInstalledApp()) : '',
+    blocked: state === 'blocked' ? `${blockedHelp(detectPlatform(), isInstalledApp())}${diagnostic ? ` (${diagnostic})` : ''}` : '',
     off: 'When an order is paid or a buyer needs you, even with Bowa closed',
     on: 'When an order is paid or a buyer needs you, even with Bowa closed',
   }[state];
