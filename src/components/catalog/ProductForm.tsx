@@ -28,6 +28,8 @@ interface Row {
   key: string;
   id: string | null;
   color: string;
+  /** Two-tone: the colour field holds several colours on one item, e.g. "black and white". */
+  multicolor: boolean;
   size: string;
   stock: string;
   price: string;
@@ -35,13 +37,13 @@ interface Row {
 }
 
 function toRow(v: CatalogVariant): Row {
-  return { key: v._id, id: v._id, color: v.color, size: v.size, stock: String(v.stock), price: v.price != null ? String(v.price / 100) : '', sku: v.sku ?? '' };
+  return { key: v._id, id: v._id, color: v.color, multicolor: !!v.multicolor, size: v.size, stock: String(v.stock), price: v.price != null ? String(v.price / 100) : '', sku: v.sku ?? '' };
 }
 
 let newRows = 0;
 function blankRow(): Row {
   newRows += 1;
-  return { key: `new-${newRows}`, id: null, color: '', size: '', stock: '', price: '', sku: '' };
+  return { key: `new-${newRows}`, id: null, color: '', multicolor: false, size: '', stock: '', price: '', sku: '' };
 }
 
 const isBlank = (r: Row) => !r.id && !r.color.trim() && !r.size.trim() && !r.stock.trim() && !r.price.trim() && !r.sku.trim();
@@ -143,6 +145,7 @@ export function ProductForm({
 
   const newVariant = (r: Row) => ({
     color: r.color.trim(),
+    multicolor: r.multicolor,
     size: r.size.trim(),
     stock: Number(r.stock),
     priceMajor: r.price.trim() ? Number(r.price) : null,
@@ -185,14 +188,19 @@ export function ProductForm({
       const was = row.id ? base.rows.find((b) => b.id === row.id) : undefined;
       if (!was) {
         const { item: updated } = await addCatalogVariant(token, item.id, newVariant(row));
-        const made = updated.variants.find((v) => v.color === row.color.trim() && v.size === row.size.trim());
-        if (made) saved({ ...row, id: made._id });
+        const known = new Set(base.rows.map((r) => r.id));
+        // A two-tone colour is stored under a tidied label ("Black and white"), so match it by kind.
+        const made = updated.variants.find(
+          (v) => v.size === row.size.trim() && (v.color === row.color.trim() || (row.multicolor && !!v.multicolor && !known.has(v._id))),
+        );
+        if (made) saved({ ...row, id: made._id, color: made.color });
         continue;
       }
-      if (row.color !== was.color || row.size !== was.size || row.price !== was.price || row.sku !== was.sku) {
-        const { color, size, priceMajor, sku } = newVariant(row);
-        await updateCatalogVariant(token, item.id, was.id!, { color, size, priceMajor, sku });
-        saved({ ...row, stock: was.stock });
+      if (row.color !== was.color || row.multicolor !== was.multicolor || row.size !== was.size || row.price !== was.price || row.sku !== was.sku) {
+        const { color, multicolor, size, priceMajor, sku } = newVariant(row);
+        const { item: updated } = await updateCatalogVariant(token, item.id, was.id!, { color, multicolor, size, priceMajor, sku });
+        const tidy = updated.variants.find((v) => v._id === was.id)?.color ?? row.color;
+        saved({ ...row, color: tidy, stock: was.stock });
         update(row.key, { stock: row.stock });
       }
       const delta = Number(row.stock) - Number(was.stock);
@@ -351,12 +359,16 @@ export function ProductForm({
               </div>
               {rows.map((row) => (
                 <div key={row.key} className="size-row">
-                  <input className="product-input" aria-label="Colour" placeholder="Black" value={row.color} onChange={(e) => update(row.key, { color: e.target.value })} />
+                  <input className="product-input" aria-label="Colour" placeholder={row.multicolor ? 'Black and white' : 'Black'} value={row.color} onChange={(e) => update(row.key, { color: e.target.value })} />
                   <input className="product-input" aria-label="Size" placeholder="38" value={row.size} onChange={(e) => update(row.key, { size: e.target.value })} />
                   <input className="product-input" aria-label="In stock" inputMode="numeric" placeholder="0" value={row.stock} onChange={(e) => update(row.key, { stock: e.target.value })} />
                   <MenuButton
                     label={`More for ${row.color} ${row.size}`.trim()}
                     items={[
+                      {
+                        label: row.multicolor ? 'Not two-tone (single colour)' : 'Two-tone (e.g. black and white on one item)',
+                        onSelect: () => update(row.key, { multicolor: !row.multicolor }),
+                      },
                       { label: 'Own price or SKU', disabled: extra.has(row.key), onSelect: () => setExtra((s) => new Set(s).add(row.key)) },
                       // A saved size stays on the product (orders refer to it); it can only run out.
                       row.id
