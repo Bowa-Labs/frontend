@@ -2122,9 +2122,8 @@ button.order-row:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4) var(--space-8);
-  min-block-size: 9rem;
-  padding: var(--space-5);
+  gap: var(--space-3) var(--space-8);
+  padding: var(--space-4) var(--space-5);
   border-radius: 16px;
   background: var(--color-band-fill);
   color: var(--color-on-band-fill);
@@ -2175,17 +2174,29 @@ button.order-row:hover {
   font-weight: var(--weight-medium);
 }
 .band-headline {
+  position: relative;
+  z-index: 1;
   max-inline-size: 27.5rem;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
 .band-amount {
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: var(--weight-semibold);
   letter-spacing: -0.03em;
   line-height: 1.2;
+}
+.band-amount--button {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  border-block-end: 1px dotted currentColor;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 /* ---------- Orders: status tabs with counts, and the search beside them ---------- */
@@ -2249,10 +2260,10 @@ button.order-row:hover {
 }
 @media (min-width: 900px) {
   .band {
-    padding: var(--space-8);
+    padding: var(--space-5) var(--space-8);
   }
   .band-headline {
-    font-size: 2rem;
+    font-size: 1.5rem;
   }
   .band-figures {
     flex-wrap: nowrap;
@@ -2265,9 +2276,6 @@ button.order-row:hover {
   }
   .band-amount {
     white-space: nowrap;
-  }
-  .band-amount {
-    font-size: 2.75rem;
   }
   .tabs-search {
     inline-size: 18.75rem;
