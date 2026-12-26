@@ -8,16 +8,16 @@ import { Alert } from '@/components/ui/Alert';
 import { StepFooter, StepHeading } from './WizardShell';
 
 const PROBLEM: Record<string, string> = {
-  unavailable: 'Notifications aren’t switched on for Bowa yet. Until they are, we’ll keep sending order alerts to your chat app.',
-  unsupported: 'This browser can’t show notifications. We’ll keep sending order alerts to your chat app.',
-  blocked: 'Notifications are blocked for Bowa in this browser. Allow them in your browser’s site settings, then come back. Until then, we’ll send alerts to your chat app.',
+  unavailable: 'Notifications aren’t switched on for Bowa yet. Until they are, you’ll see new orders when you open Bowa.',
+  unsupported: 'This browser can’t show notifications. You’ll see new orders when you open Bowa.',
+  blocked: 'Notifications are blocked for Bowa in this browser. Allow them in your browser’s site settings, then come back. Until then, you’ll see new orders when you open Bowa.',
 };
 
 /**
  * Where a seller turns on alerts for the phone in their hand: orders and buyers who need them now
  * arrive here, not in their chat app. On iPhone that means adding Bowa to the Home Screen first.
- * Skippable on purpose — a seller with no device switched on keeps getting chat alerts (the server
- * does that on its own), so skipping never means missing orders.
+ * Skippable: they can turn alerts on later in Settings → Notifications, and until then they see orders
+ * when they open Bowa. They are not asked to link their own chat app; that only comes up if they switch on chat alerts.
  */
 export function AlertsStep({ token, onBack, onNext }: { token: string; onBack: () => void; onNext: () => void }) {
   const { state, busy, enable, test } = usePushNotifications(token);
@@ -40,7 +40,7 @@ export function AlertsStep({ token, onBack, onNext }: { token: string; onBack: (
   return (
     <div className="step step--620">
       <StepHeading title="Get alerts on this phone">
-        When an order is paid or a buyer needs you, Bowa tells you here, even with the app closed. You’ll never need to watch your chat app.
+        When an order is paid or a buyer needs you, Bowa tells you here, even with the app closed. You won’t need to watch your chat app.
       </StepHeading>
 
       <div className="card stack">

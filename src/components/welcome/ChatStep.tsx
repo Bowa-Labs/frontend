@@ -20,7 +20,7 @@ export function ChatStep({ token, profile, channels, chatDone, refresh, onBack, 
 
   return (
     <div className="step step--820">
-      <StepHeading title="Connect your chat app">This is where buyers message your shop, and where you get an alert for every order.</StepHeading>
+      <StepHeading title="Connect your chat app">This is where buyers message your shop. You’ll get your order alerts in Bowa, so there’s nothing to link on your side.</StepHeading>
 
       <div className="wizard-cards">
         <TelegramCard token={token} channel={channels.find((c) => c.kind === 'telegram')} refresh={refresh} />
@@ -28,7 +28,7 @@ export function ChatStep({ token, profile, channels, chatDone, refresh, onBack, 
       </div>
 
       <StepFooter onBack={onBack}>
-        {!chatDone && <span className="step-footer-aside">Connect Telegram, or wait for WhatsApp, to continue.</span>}
+        {!chatDone && <span className="step-footer-aside">Connect Telegram, or request WhatsApp, to continue.</span>}
         {!chatDone && whatsappWaiting && (
           <button type="button" className="btn btn--secondary btn--lg" onClick={onLater}>
             Finish later

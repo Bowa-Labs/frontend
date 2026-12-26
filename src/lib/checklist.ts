@@ -31,7 +31,7 @@ export function buildChecklist(state: OnboardingState, profile: SellerProfile, c
     hint('PROFILE') || (profile.shopName.trim().length > 0 && profile.shopDescription.trim().length >= MIN_SHOP_DESCRIPTION);
 
   const channelDone =
-    hint('CHANNEL') || channels.some((c) => c.active && !c.ownerBindingUrl);
+    hint('CHANNEL') || channels.some((c) => c.active);
 
   const catalogDone =
     hint('CATALOG') || !state.blockers.some((b) => b.startsWith('Add at least one available item'));

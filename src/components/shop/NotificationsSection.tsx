@@ -6,14 +6,16 @@ import { usePushNotifications } from '@/lib/usePushNotifications';
 import { sellerMessage } from '@/lib/errorMessage';
 import { useToast } from '@/components/ui/ToastProvider';
 import { Alert } from '@/components/ui/Alert';
+import { OwnerTapPrompt } from '@/components/channels/ChannelCards';
+import type { ChannelSummary } from '@/lib/types';
 import { SettingsRow } from './SettingsPanel';
 
 /**
  * Where alerts reach the seller: a notification on THIS phone or browser (works with Bowa closed),
  * a chime while Bowa is open, and — only if they want it — a message in their own chat app as well.
- * With no device switched on, the chat message is still sent, so nobody goes without alerts.
+ * Chat alerts are off by default; turning them on asks the seller to link their chat with one tap.
  */
-export function NotificationsSection({ token }: { token: string }) {
+export function NotificationsSection({ token, channels, refresh }: { token: string; channels: ChannelSummary[]; refresh: () => Promise<void> }) {
   const toast = useToast();
   const { state, busy, enable, disable, test, chatAlerts, setChatAlerts } = usePushNotifications(token);
   const [error, setError] = useState<unknown>(null);
@@ -41,8 +43,8 @@ export function NotificationsSection({ token }: { token: string }) {
 
   const note = {
     loading: 'Checking…',
-    unavailable: 'Notifications aren’t switched on for Bowa yet. Alerts still arrive in your chat app.',
-    unsupported: 'This browser can’t show notifications. Alerts still arrive in your chat app.',
+    unavailable: 'Notifications aren’t switched on for Bowa yet. Until then, you’ll see new orders when you open Bowa.',
+    unsupported: 'This browser can’t show notifications. Until then, you’ll see new orders when you open Bowa.',
     'needs-install': 'On iPhone, add Bowa to your Home Screen first: tap Share, then “Add to Home Screen”, and open Bowa from there.',
     blocked: 'Notifications are blocked for Bowa on this device. Allow them in your browser’s site settings, then come back here.',
     off: 'When an order is paid or a buyer needs you, even with Bowa closed',
@@ -93,8 +95,8 @@ export function NotificationsSection({ token }: { token: string }) {
           title="Also message my chat app"
           note={
             state === 'on'
-              ? 'Send each alert to your WhatsApp or Telegram too. Off, you only hear from Bowa itself.'
-              : 'Until this device has notifications on, alerts are sent to your chat app so you never miss one.'
+              ? 'Send each alert to your WhatsApp or Telegram too. Off, you only hear from Bowa itself. Turning it on asks you to link your chat with one tap.'
+              : 'Until this device has notifications on, you’ll only see new orders when you open Bowa.'
           }
         >
           {chatAlerts != null && (
@@ -109,6 +111,17 @@ export function NotificationsSection({ token }: { token: string }) {
             />
           )}
         </SettingsRow>
+        {/* Chat alerts can only reach a chat the seller has linked, which takes one tap on their side. */}
+        {chatAlerts && channels.filter((c) => c.active && c.sellerContactId == null).map((channel) => (
+          <div key={channel.routingId} className="set-body">
+            <OwnerTapPrompt token={token} channel={channel} refresh={refresh} />
+          </div>
+        ))}
+        {chatAlerts && channels.length === 0 && (
+          <div className="set-body">
+            <Alert variant="info">Connect Telegram or WhatsApp in Chat apps first, then come back to finish linking it.</Alert>
+          </div>
+        )}
       </div>
     </>
   );

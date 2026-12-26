@@ -131,7 +131,7 @@ function SettingsContent() {
                   )}
                   {section === 'notifications' && (
                     <SettingsPanel title="Notifications" subtitle="Choose what Bowa tells you about.">
-                      <NotificationsSection token={token} />
+                      <NotificationsSection token={token} channels={channels} refresh={refresh} />
                     </SettingsPanel>
                   )}
                   {section === 'link' && (

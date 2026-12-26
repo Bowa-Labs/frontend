@@ -8,13 +8,13 @@ export const WIZARD_STEPS = [
   { id: 'item', title: 'Your first product' },
   { id: 'details', title: 'About your shop' },
   { id: 'chat', title: 'Connect your chat app' },
-  { id: 'payout', title: 'Payment details' },
   { id: 'alerts', title: 'Get alerts' },
-  { id: 'test', title: 'Test it and share' },
+  { id: 'payout', title: 'Payment details' },
+  { id: 'test', title: 'Share your shop' },
   { id: 'open', title: 'Open your shop' },
 ] as const;
 
-export const STEP = { item: 0, details: 1, chat: 2, payout: 3, alerts: 4, test: 5, open: 6 } as const;
+export const STEP = { item: 0, details: 1, chat: 2, alerts: 3, payout: 4, test: 5, open: 6 } as const;
 
 export interface WizardProgress {
   item: boolean;
@@ -27,18 +27,18 @@ export interface WizardProgress {
  * Completion is derived from the data itself, never stored, so the wizard resumes in the right
  * place after a refresh, a different phone, or a login days later.
  * - item: the backend's own readiness check says there is a sellable item (stock + a photo it can match).
- * - chat: a channel is switched on AND bound to the seller — an unbound channel can't send them alerts yet.
+ * - chat: a channel is switched on. The seller's own chat does not need linking: alerts arrive in the app.
  */
 export function wizardProgress(state: OnboardingState, profile: SellerProfile, channels: ChannelSummary[]): WizardProgress {
   return {
     item: !state.blockers.some((b) => b.startsWith('Add at least one available item')),
     details: profile.shopName.trim().length > 0 && profile.shopDescription.trim().length >= MIN_SHOP_DESCRIPTION,
-    chat: channels.some((c) => c.active && c.sellerContactId != null),
+    chat: channels.some((c) => c.active),
     payout: state.payoutConfigured,
   };
 }
 
-/** The step to open on: the first of item/details/chat/payout not done yet, else the test step. */
+/** The step to open on: the first of item/details/chat/payout not done yet (alerts is optional, never resumed to), else the test step. */
 export function firstIncompleteStep(done: WizardProgress): number {
   if (!done.item) return STEP.item;
   if (!done.details) return STEP.details;
