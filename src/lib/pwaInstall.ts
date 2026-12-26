@@ -74,6 +74,24 @@ function current(): InstallState {
   return isIos() ? 'ios' : 'manual';
 }
 
+/**
+ * What to do when notifications are blocked, for the way Bowa is open. An installed Mac Safari app
+ * is its own app with its own permission, separate from Safari's website settings, and macOS also
+ * has the last say in System Settings; so allowing it in Safari alone isn't enough.
+ */
+export function blockedHelp({ device, browser }: Platform, installed: boolean): string {
+  if (device === 'mac' && browser === 'safari' && installed) {
+    return 'Notifications are blocked for the Bowa app on this Mac. Open System Settings, go to Notifications, choose Bowa, switch on Allow notifications, then quit and reopen Bowa. Allowing them in the Safari browser doesn’t count for the app.';
+  }
+  if (device === 'mac' && browser === 'safari') {
+    return 'Notifications are blocked for Bowa in Safari. In Safari, open Settings, then Websites, then Notifications, and set Bowa to Allow. Then come back here.';
+  }
+  if (device === 'iphone' || device === 'ipad') {
+    return 'Notifications are blocked for Bowa. Open the Settings app, tap Notifications, choose Bowa and switch on Allow Notifications. Then come back here.';
+  }
+  return 'Notifications are blocked for Bowa on this device. Allow them in your browser’s site settings (the icon next to the address), then come back here.';
+}
+
 export function usePwaInstall() {
   // 'manual' until the browser has been asked, so the server render and first client render agree.
   const [state, setState] = useState<InstallState>('manual');
