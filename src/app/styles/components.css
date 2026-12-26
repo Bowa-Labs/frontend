@@ -2259,10 +2259,14 @@ button.order-row:hover {
 }
 @media (min-width: 900px) {
   .band {
-    padding: var(--space-5) var(--space-8);
+    min-block-size: 11.875rem;
+    padding: var(--space-8);
   }
   .band-headline {
-    font-size: 1.5rem;
+    font-size: 2rem;
+  }
+  .band-amount {
+    font-size: 2.75rem;
   }
   .band-figures {
     flex-wrap: nowrap;
