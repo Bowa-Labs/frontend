@@ -72,7 +72,7 @@ export function useFeedData(token: string | null) {
   }, []);
 
   const load = useCallback(
-    async (isBackgroundRefresh: boolean) => {
+    async (isBackgroundRefresh: boolean, applyNow = false) => {
       if (!token) return;
       const mine = ++requestSeq.current;
       // Until the first load has landed the seller sees a skeleton, not stale content, so there is
@@ -90,7 +90,7 @@ export function useFeedData(token: string | null) {
         ]);
         if (mine !== requestSeq.current) return; // a newer request has started; its answer wins
         const snapshot: FeedSnapshot = { orders: ordersRes.orders, handoffs: handoffsRes.handoffs, conversations: conversationsRes.conversations, chatsReplied: statsRes?.chatsReplied ?? null };
-        if (background && !safeToApplyNow()) {
+        if (background && !applyNow && !safeToApplyNow()) {
           pendingSnapshot.current = snapshot;
           setPendingUpdates((n) => n + 1);
         } else {
@@ -117,6 +117,8 @@ export function useFeedData(token: string | null) {
   );
 
   const refresh = useCallback(() => load(false), [load]);
+  // Pull-to-refresh: the seller asked for it, so keep what is on screen (no skeleton) and apply the answer straight away.
+  const reload = useCallback(() => load(true, true), [load]);
 
   useEffect(() => {
     if (!token) return;
@@ -224,7 +226,7 @@ export function useFeedData(token: string | null) {
     setOrders((current) => current.map((o) => (o._id === order._id ? order : o)));
   }, []);
 
-  return { orders, handoffs, conversations, chatsReplied, conversationTick, loading, refreshing, error, pendingUpdates, applyPending, refresh, patchOrder };
+  return { orders, handoffs, conversations, chatsReplied, conversationTick, loading, refreshing, error, pendingUpdates, applyPending, refresh, reload, patchOrder };
 }
 
 export type FeedData = ReturnType<typeof useFeedData>;

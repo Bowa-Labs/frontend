@@ -3190,3 +3190,39 @@ button.product-row:hover {
   font-weight: var(--weight-medium);
   box-shadow: 0 0 0 1px var(--color-border);
 }
+
+/* ---------- pull to refresh (phones) ---------- */
+html.ptr-active,
+html.ptr-active body {
+  overscroll-behavior-y: contain;
+}
+.ptr {
+  position: fixed;
+  inset-inline: 0;
+  /* Starts hidden behind the top bar and slides down below it as the seller pulls. */
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + 60px);
+  margin-block-start: -40px;
+  z-index: var(--z-nav);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.ptr-spinner {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border);
+  border-block-start-color: var(--color-accent);
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+.ptr-spinner[data-spinning='true'] {
+  animation: spin 0.7s linear infinite;
+}
+@media (min-width: 900px) {
+  .ptr {
+    display: none;
+  }
+}
