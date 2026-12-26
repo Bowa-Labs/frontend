@@ -13,7 +13,7 @@ import {
   updateCatalogVariant,
 } from '@/lib/apiClient';
 import { sellerMessage } from '@/lib/errorMessage';
-import { MIN_ITEM_DESCRIPTION } from '@/lib/checklist';
+import { MIN_ITEM_DESCRIPTION, MAX_ITEM_DESCRIPTION } from '@/lib/checklist';
 import { PHOTO_PROCESSING } from '@/lib/labels';
 import { ACCEPT_ATTR, ImageTooLargeError, UnsupportedImageError, prepareUpload } from '@/lib/image';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
@@ -379,7 +379,8 @@ export function ProductForm({
 
             <label className="product-field">
               What Bowa tells buyers
-              <textarea rows={3} placeholder="Material, colour, how long delivery takes. Bowa uses this to answer buyers." value={description} onChange={(e) => setDescription(e.target.value)} />
+              <textarea rows={3} placeholder="Material, colour, how long delivery takes. Bowa uses this to answer buyers." value={description} maxLength={MAX_ITEM_DESCRIPTION} onChange={(e) => setDescription(e.target.value)} />
+              <span className="product-form-note">{description.length}/{MAX_ITEM_DESCRIPTION}</span>
             </label>
 
             <div className="product-visible">
