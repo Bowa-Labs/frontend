@@ -14,6 +14,7 @@ import { ItemStep } from '@/components/welcome/ItemStep';
 import { DetailsStep } from '@/components/welcome/DetailsStep';
 import { ChatStep } from '@/components/welcome/ChatStep';
 import { AlertsStep } from '@/components/welcome/AlertsStep';
+import { PayoutStep } from '@/components/welcome/PayoutStep';
 import { TestStep } from '@/components/welcome/TestStep';
 import { OpenStep } from '@/components/welcome/OpenStep';
 
@@ -80,11 +81,12 @@ export default function WelcomePage() {
           chatDone={progress.chat}
           refresh={refresh}
           onBack={() => goTo(STEP.details)}
-          onNext={() => goTo(STEP.alerts)}
+          onNext={() => goTo(STEP.payout)}
           onLater={() => router.push('/catalog')}
         />
       )}
-      {step === STEP.alerts && <AlertsStep token={token} onBack={() => goTo(STEP.chat)} onNext={() => goTo(STEP.test)} />}
+      {step === STEP.payout && <PayoutStep token={token} payoutDone={progress.payout} refresh={refresh} onBack={() => goTo(STEP.chat)} onNext={() => goTo(STEP.alerts)} />}
+      {step === STEP.alerts && <AlertsStep token={token} onBack={() => goTo(STEP.payout)} onNext={() => goTo(STEP.test)} />}
       {step === STEP.test && <TestStep token={token} shopName={profile.shopName} channels={channels} onBack={() => goTo(STEP.alerts)} onNext={() => goTo(STEP.open)} />}
       {step === STEP.open && (
         <OpenStep token={token} shopName={profile.shopName} state={state} channels={channels} opened={opened} refresh={refresh} onOpened={() => setOpened(true)} onBack={() => goTo(STEP.test)} onGoToStep={goTo} />

@@ -69,9 +69,9 @@ export function buildChecklist(state: OnboardingState, profile: SellerProfile, c
     {
       id: 'PAYOUT',
       title: 'Get paid to your bank',
-      why: 'Optional. You can open your shop first and add this later.',
+      why: "Required to open your shop. Buyer payments can't reach you without it.",
       done: payoutDone,
-      required: false,
+      required: true,
       actionLabel: 'Add bank details',
       actionTarget: '#payout',
     },

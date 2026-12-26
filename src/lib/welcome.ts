@@ -8,17 +8,19 @@ export const WIZARD_STEPS = [
   { id: 'item', title: 'Your first product' },
   { id: 'details', title: 'About your shop' },
   { id: 'chat', title: 'Connect your chat app' },
+  { id: 'payout', title: 'Payment details' },
   { id: 'alerts', title: 'Get alerts' },
   { id: 'test', title: 'Test it and share' },
   { id: 'open', title: 'Open your shop' },
 ] as const;
 
-export const STEP = { item: 0, details: 1, chat: 2, alerts: 3, test: 4, open: 5 } as const;
+export const STEP = { item: 0, details: 1, chat: 2, payout: 3, alerts: 4, test: 5, open: 6 } as const;
 
 export interface WizardProgress {
   item: boolean;
   details: boolean;
   chat: boolean;
+  payout: boolean;
 }
 
 /**
@@ -32,14 +34,16 @@ export function wizardProgress(state: OnboardingState, profile: SellerProfile, c
     item: !state.blockers.some((b) => b.startsWith('Add at least one available item')),
     details: profile.shopName.trim().length > 0 && profile.shopDescription.trim().length >= MIN_SHOP_DESCRIPTION,
     chat: channels.some((c) => c.active && c.sellerContactId != null),
+    payout: state.payoutConfigured,
   };
 }
 
-/** The step to open on: the first of item/details/chat not done yet, else the test step. */
+/** The step to open on: the first of item/details/chat/payout not done yet, else the test step. */
 export function firstIncompleteStep(done: WizardProgress): number {
   if (!done.item) return STEP.item;
   if (!done.details) return STEP.details;
   if (!done.chat) return STEP.chat;
+  if (!done.payout) return STEP.payout;
   return STEP.test;
 }
 
@@ -47,5 +51,6 @@ export function firstIncompleteStep(done: WizardProgress): number {
 export function stepForBlocker(blocker: string): number {
   if (blocker.startsWith('Connect at least one channel')) return STEP.chat;
   if (blocker.startsWith('Add at least one available item')) return STEP.item;
+  if (blocker.startsWith('Add your payout details')) return STEP.payout;
   return STEP.details; // shop name / description
 }
