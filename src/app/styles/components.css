@@ -3192,34 +3192,89 @@ button.product-row:hover {
 }
 
 /* ---------- pull to refresh (phones) ---------- */
+:root {
+  --ptr-chip-tint: #e6ecfe;
+  --ptr-ring: var(--color-text-muted);
+  --ptr-ring-armed: #2457f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ptr-chip-tint: #1f2842;
+    --ptr-ring-armed: #a1b2d8;
+  }
+}
+:root[data-theme='dark'] {
+  --ptr-chip-tint: #1f2842;
+  --ptr-ring-armed: #a1b2d8;
+}
 html.ptr-active,
 html.ptr-active body {
   overscroll-behavior-y: contain;
 }
+/* The page makes room for the chip: pushed down while pulling, held at 64px while refreshing. */
+@media (max-width: 899.98px) {
+  html.ptr-active .app-main > main {
+    margin-block-start: var(--ptr-offset, 0px);
+    transition: margin-block-start 0.2s ease-out;
+  }
+  html[data-ptr-dragging] .app-main > main {
+    transition: none;
+  }
+}
 .ptr {
   position: fixed;
   inset-inline: 0;
-  /* Starts hidden behind the top bar and slides down below it as the seller pulls. */
-  inset-block-start: calc(env(safe-area-inset-top, 0px) + 60px);
-  margin-block-start: -40px;
+  /* Below the top bar (60px, plus the notch); --ptr-y is how far the chip has travelled. */
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + 60px + var(--ptr-y, 0px));
   z-index: var(--z-nav);
   display: flex;
   justify-content: center;
   pointer-events: none;
 }
-.ptr-spinner {
-  display: block;
-  box-sizing: border-box;
-  inline-size: 32px;
-  block-size: 32px;
-  border-radius: var(--radius-full);
-  border: 2px solid var(--color-border);
-  border-block-start-color: var(--color-accent);
-  background: var(--color-surface);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+.ptr[data-dragging='false'] {
+  transition: inset-block-start 0.2s ease-out;
 }
-.ptr-spinner[data-spinning='true'] {
-  animation: spin 0.7s linear infinite;
+.ptr-chip {
+  display: block;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  transition: transform 0.15s ease-out, background-color 0.15s ease-out;
+}
+.ptr-ring {
+  stroke: var(--ptr-ring);
+  transition: stroke 0.15s ease-out;
+}
+.ptr[data-state='armed'] .ptr-chip,
+.ptr[data-state='refreshing'] .ptr-chip {
+  background: var(--ptr-chip-tint);
+}
+.ptr[data-state='armed'] .ptr-chip {
+  transform: scale(1.08);
+}
+.ptr[data-state='armed'] .ptr-ring,
+.ptr[data-state='refreshing'] .ptr-ring {
+  stroke: var(--ptr-ring-armed);
+}
+.ptr[data-state='refreshing'] .ptr-ring {
+  transform-origin: 22px 22px;
+  animation: ptr-spin 0.9s linear infinite;
+}
+@keyframes ptr-spin {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptr[data-state='refreshing'] .ptr-ring {
+    animation-duration: 2.4s;
+  }
 }
 @media (min-width: 900px) {
   .ptr {
