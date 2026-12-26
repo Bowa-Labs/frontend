@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { alertSoundEnabled, playAlertSound, setAlertSoundEnabled, unlockAlertSound } from '@/lib/alertSound';
 import { usePushNotifications } from '@/lib/usePushNotifications';
 import { sellerMessage } from '@/lib/errorMessage';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -8,14 +9,15 @@ import { Alert } from '@/components/ui/Alert';
 import { SettingsRow } from './SettingsPanel';
 
 /**
- * Switches order and buyer-waiting alerts on for THIS phone or browser. The chat message to your
- * WhatsApp/Telegram still arrives as well; this is the one that reaches you with the app closed,
- * and without WhatsApp's 24-hour window.
+ * Where alerts reach the seller: a notification on THIS phone or browser (works with Bowa closed),
+ * a chime while Bowa is open, and — only if they want it — a message in their own chat app as well.
+ * With no device switched on, the chat message is still sent, so nobody goes without alerts.
  */
 export function NotificationsSection({ token }: { token: string }) {
   const toast = useToast();
-  const { state, busy, enable, disable, test } = usePushNotifications(token);
+  const { state, busy, enable, disable, test, chatAlerts, setChatAlerts } = usePushNotifications(token);
   const [error, setError] = useState<unknown>(null);
+  const [sound, setSound] = useState(alertSoundEnabled);
 
   async function run(action: () => Promise<unknown>) {
     setError(null);
@@ -66,6 +68,44 @@ export function NotificationsSection({ token }: { token: string }) {
               aria-label="Alerts on this device"
               disabled={busy}
               onClick={() => run(state === 'on' ? disable : enable)}
+            />
+          )}
+        </SettingsRow>
+        <SettingsRow title="Sound in Bowa" note="A short chime when an order or a buyer needs you and Bowa is open on this device.">
+          <button
+            type="button"
+            role="switch"
+            className="switch switch--lg"
+            aria-checked={sound}
+            aria-label="Sound in Bowa"
+            onClick={() => {
+              const next = !sound;
+              setSound(next);
+              setAlertSoundEnabled(next);
+              if (next) {
+                unlockAlertSound();
+                playAlertSound();
+              }
+            }}
+          />
+        </SettingsRow>
+        <SettingsRow
+          title="Also message my chat app"
+          note={
+            state === 'on'
+              ? 'Send each alert to your WhatsApp or Telegram too. Off, you only hear from Bowa itself.'
+              : 'Until this device has notifications on, alerts are sent to your chat app so you never miss one.'
+          }
+        >
+          {chatAlerts != null && (
+            <button
+              type="button"
+              role="switch"
+              className="switch switch--lg"
+              aria-checked={chatAlerts}
+              aria-label="Also message my chat app"
+              disabled={busy}
+              onClick={() => run(() => setChatAlerts(!chatAlerts))}
             />
           )}
         </SettingsRow>

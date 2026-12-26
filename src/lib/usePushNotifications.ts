@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { getPushStatus, removePushSubscription, savePushSubscription, sendTestPush } from '@/lib/apiClient';
+import { getPushStatus, setChatAlerts as saveChatAlerts, removePushSubscription, savePushSubscription, sendTestPush } from '@/lib/apiClient';
 
 /**
  * Where this browser stands on notifications, in the order a seller experiences it:
@@ -36,9 +36,12 @@ export function usePushNotifications(token: string) {
   const [state, setState] = useState<PushState>('loading');
   const [publicKey, setPublicKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Whether alerts also go to the seller's chat app; null until the server has said.
+  const [chatAlerts, setChatAlertsState] = useState<boolean | null>(null);
 
   const check = useCallback(async () => {
     const status = await getPushStatus(token);
+    setChatAlertsState(status.chatAlerts);
     if (!status.enabled || !status.publicKey) return setState('unavailable');
     setPublicKey(status.publicKey);
 
@@ -94,5 +97,17 @@ export function usePushNotifications(token: string) {
 
   const test = useCallback(() => sendTestPush(token), [token]);
 
-  return { state, busy, enable, disable, test };
+  const setChatAlerts = useCallback(
+    async (on: boolean) => {
+      setBusy(true);
+      try {
+        setChatAlertsState((await saveChatAlerts(token, on)).chatAlerts);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [token],
+  );
+
+  return { state, busy, enable, disable, test, chatAlerts, setChatAlerts };
 }

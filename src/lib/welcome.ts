@@ -8,11 +8,12 @@ export const WIZARD_STEPS = [
   { id: 'item', title: 'Your first product' },
   { id: 'details', title: 'About your shop' },
   { id: 'chat', title: 'Connect your chat app' },
+  { id: 'alerts', title: 'Get alerts' },
   { id: 'test', title: 'Test it and share' },
   { id: 'open', title: 'Open your shop' },
 ] as const;
 
-export const STEP = { item: 0, details: 1, chat: 2, test: 3, open: 4 } as const;
+export const STEP = { item: 0, details: 1, chat: 2, alerts: 3, test: 4, open: 5 } as const;
 
 export interface WizardProgress {
   item: boolean;

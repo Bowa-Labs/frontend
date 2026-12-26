@@ -429,6 +429,13 @@ export interface PushStatus {
   enabled: boolean;
   publicKey: string | null;
   subscriptions: number;
+  /** Whether alerts are also sent to the seller's own WhatsApp/Telegram. */
+  chatAlerts: boolean;
+}
+
+/** `null` goes back to the server's default. */
+export function setChatAlerts(token: string, chat: boolean | null): Promise<{ chatAlerts: boolean }> {
+  return request(token, '/me/alert-prefs', { method: 'PATCH', body: JSON.stringify({ chat }) });
 }
 
 export function getPushStatus(token: string): Promise<PushStatus> {
