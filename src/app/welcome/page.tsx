@@ -13,6 +13,7 @@ import { WizardShell } from '@/components/welcome/WizardShell';
 import { ItemStep } from '@/components/welcome/ItemStep';
 import { DetailsStep } from '@/components/welcome/DetailsStep';
 import { ChatStep } from '@/components/welcome/ChatStep';
+import { InstallStep } from '@/components/welcome/InstallStep';
 import { AlertsStep } from '@/components/welcome/AlertsStep';
 import { PayoutStep } from '@/components/welcome/PayoutStep';
 import { TestStep } from '@/components/welcome/TestStep';
@@ -81,11 +82,12 @@ export default function WelcomePage() {
           chatDone={progress.chat}
           refresh={refresh}
           onBack={() => goTo(STEP.details)}
-          onNext={() => goTo(STEP.alerts)}
+          onNext={() => goTo(STEP.install)}
           onLater={() => router.push('/catalog')}
         />
       )}
-      {step === STEP.alerts && <AlertsStep token={token} onBack={() => goTo(STEP.chat)} onNext={() => goTo(STEP.payout)} />}
+      {step === STEP.install && <InstallStep onBack={() => goTo(STEP.chat)} onNext={() => goTo(STEP.alerts)} />}
+      {step === STEP.alerts && <AlertsStep token={token} onBack={() => goTo(STEP.install)} onNext={() => goTo(STEP.payout)} />}
       {step === STEP.payout && <PayoutStep token={token} payoutDone={progress.payout} refresh={refresh} onBack={() => goTo(STEP.alerts)} onNext={() => goTo(STEP.test)} />}
       {step === STEP.test && <TestStep token={token} shopName={profile.shopName} channels={channels} onBack={() => goTo(STEP.payout)} onNext={() => goTo(STEP.open)} />}
       {step === STEP.open && (
