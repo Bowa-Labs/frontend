@@ -67,7 +67,6 @@ export function OpenStep({
         <Link href="/orders" className="btn btn--primary btn--lg btn--block">
           Go to my shop
         </Link>
-        <p className="text-sm text-muted">Bank payout isn&apos;t needed to open. You can add it any time from Home.</p>
       </div>
     );
   }
@@ -98,7 +97,6 @@ export function OpenStep({
           {opening ? 'Opening…' : 'Open my shop'}
         </button>
       </StepFooter>
-      <p className="field-hint">Bank payout isn&apos;t needed to open. You can add it afterwards.</p>
     </div>
   );
 }

@@ -110,8 +110,8 @@ export default function AdminShopPage() {
 
   const status = SELLER_STATUS[shop.status];
   const closed = shop.status === 'DELETED';
-  // What stops the seller opening the shop (the backend's activation rule): payout and the owner link do not.
-  const blockers = shop.checklist.filter((s) => !s.done && (s.key === 'profile' || s.key === 'channel' || s.key === 'catalog')).map((s) => SETUP_STEP[s.key].toLowerCase());
+  // What stops the seller opening the shop (the backend's activation rule): the owner link does not.
+  const blockers = shop.checklist.filter((s) => !s.done && (s.key === 'profile' || s.key === 'channel' || s.key === 'catalog' || s.key === 'payout')).map((s) => SETUP_STEP[s.key].toLowerCase());
   const done = shop.checklist.filter((s) => s.done).length;
 
   return (
