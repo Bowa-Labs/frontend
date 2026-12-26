@@ -12,6 +12,7 @@
  * needs Safari 17.5+, and sellers keep iPhones for years without updating.
  * Where light-dark() is unsupported the whole declaration is invalid and
  * custom properties fall back to nothing, so the app would render unstyled.
+ * The two dark blocks at the bottom (system setting, and the explicit [data-theme='dark'] choice) are marked KEEP IN SYNC — edit both together.
  */
 
 :root {
@@ -89,6 +90,17 @@
   /* green is only for a finished order (the "Delivered" tag) */
   --color-done-soft: #dcfce7;
   --color-on-done-soft: #166534;
+
+  /* the blue "today" banner keeps its own fill: in dark the primary button flips to white, the banner does not */
+  --color-band-fill: #2457f5;
+  --color-on-band-fill: #ffffff;
+  /* secondary body text a step stronger than --color-text-secondary (form labels, quick replies) */
+  --color-text-body: #3f3f46;
+  /* sidebar */
+  --color-nav-text: var(--color-text-secondary);
+  --color-nav-active-bg: var(--color-surface-hover);
+  --color-nav-hover-bg: var(--color-surface-hover);
+  --color-nav-active-icon: var(--color-accent);
 
   --color-focus: #2457f5;
   --color-focus-halo: #ffffff;
@@ -186,74 +198,173 @@
 }
 
 /*
- * Light mode only, for now — the app does not follow system dark mode.
- * The dark palette below is kept as a manual [data-theme='dark'] override
- * only, wired up to nothing yet, so a future explicit theme toggle can turn
- * it on without redoing the palette work.
+ * Dark palette (the "App dark mode" designs). Two copies, KEEP IN SYNC:
+ *  1. follows the device's setting, unless the seller picked Light in Settings;
+ *  2. the seller picked Dark in Settings.
+ * No choice stored = "System": no data-theme attribute, copy 1 applies.
  */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --color-canvas: #0e0e10;
+    --color-surface: #1a1a1e;
+    --color-surface-sunken: #141417;
+    --color-surface-hover: #202024;
+    --color-surface-faint: #141417;
+    --color-overlay: rgb(0 0 0 / 0.65);
+
+    --color-text: #fafafa;
+    --color-text-secondary: #b4b4bc;
+    --color-text-muted: #8f8f99;
+    --color-text-inverse: #0e0e10;
+    --color-text-body: #d4d4d8;
+
+    --color-border-subtle: #2e2e33;
+    --color-divider-faint: #232327;
+    --color-border: #3a3a40;
+    --color-border-strong: #54545c;
+
+    /* primary buttons flip to white on dark */
+    --color-primary-fill: #fafafa;
+    --color-primary-fill-hover: #ffffff;
+    --color-primary-fill-active: #d4d4d8;
+    --color-on-primary-fill: #0e0e10;
+
+    /* cobalt stays the button fill; text and links use a lighter blue so they read on dark */
+    --color-accent: #8fa8f5;
+    --color-accent-fill: #2457f5;
+    --color-accent-fill-hover: #3b6bff;
+    --color-accent-fill-active: #1d47cc;
+    --color-on-accent-fill: #ffffff;
+    --color-accent-soft: #1f2842;
+    --color-on-accent-soft: #a1b2d8;
+    --color-accent-border: #2c3c6b;
+    --color-accent-tint: rgb(143 168 245 / 0.16);
+    --color-accent-tint-soft: rgb(143 168 245 / 0.12);
+
+    --color-photo-1: #2a2620;
+    --color-photo-2: #2c2620;
+    --color-photo-3: #26251f;
+    --color-photo-4: #25252a;
+
+    --color-success: #8fa8f5;
+    --color-success-fill: #2457f5;
+    --color-on-success-fill: #ffffff;
+    --color-success-soft: #1f2842;
+    --color-on-success-soft: #a1b2d8;
+    --color-success-border: #2c3c6b;
+
+    --color-warning: #f5c26b;
+    --color-warning-fill: #b45309;
+    --color-on-warning-fill: #ffffff;
+    --color-warning-soft: #2e2210;
+    --color-on-warning-soft: #f5c26b;
+    --color-warning-border: #4d3a17;
+
+    --color-danger: #f4a8a2;
+    --color-danger-fill: #dc2626;
+    --color-on-danger-fill: #ffffff;
+    --color-danger-soft: #34181a;
+    --color-on-danger-soft: #f4a8a2;
+    --color-danger-border: #5c2a2a;
+
+    --color-done-soft: #12301f;
+    --color-on-done-soft: #86d9a3;
+
+    --color-band-fill: #2457f5;
+    --color-on-band-fill: #ffffff;
+    --color-nav-text: #a1a1aa;
+    --color-nav-active-bg: #26262b;
+    --color-nav-hover-bg: #26262b;
+    --color-nav-active-icon: #a1b2d8;
+
+    --color-focus: #8fa8f5;
+    --color-focus-halo: #0e0e10;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-md: 0 8px 24px -6px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.05);
+    --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.55);
+  }
+}
+
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-canvas: #0c0e10;
-  --color-surface: #16191c;
-  --color-surface-sunken: #101315;
-  --color-surface-hover: #1f2428;
-  --color-surface-faint: #121518;
-  --color-overlay: rgb(0 0 0 / 0.62);
+  --color-canvas: #0e0e10;
+  --color-surface: #1a1a1e;
+  --color-surface-sunken: #141417;
+  --color-surface-hover: #202024;
+  --color-surface-faint: #141417;
+  --color-overlay: rgb(0 0 0 / 0.65);
 
-  --color-text: #eceef0;
-  --color-text-secondary: #b2bac1;
-  --color-text-muted: #8c959d;
-  --color-text-inverse: #0c0e10;
+  --color-text: #fafafa;
+  --color-text-secondary: #b4b4bc;
+  --color-text-muted: #8f8f99;
+  --color-text-inverse: #0e0e10;
+  --color-text-body: #d4d4d8;
 
-  --color-border-subtle: #1f2427;
-  --color-divider-faint: #1a1e21;
-  --color-border: #2b3136;
-  --color-border-strong: #414951;
+  --color-border-subtle: #2e2e33;
+  --color-divider-faint: #232327;
+  --color-border: #3a3a40;
+  --color-border-strong: #54545c;
 
-  --color-primary-fill: #ececef;
+  /* primary buttons flip to white on dark */
+  --color-primary-fill: #fafafa;
   --color-primary-fill-hover: #ffffff;
   --color-primary-fill-active: #d4d4d8;
-  --color-on-primary-fill: #18181b;
+  --color-on-primary-fill: #0e0e10;
 
-  --color-accent: #9db6ef;
-  --color-accent-fill: #4d73cf;
-  --color-accent-fill-hover: #6b8fdc;
-  --color-accent-fill-active: #3f62b8;
+  /* cobalt stays the button fill; text and links use a lighter blue so they read on dark */
+  --color-accent: #8fa8f5;
+  --color-accent-fill: #2457f5;
+  --color-accent-fill-hover: #3b6bff;
+  --color-accent-fill-active: #1d47cc;
   --color-on-accent-fill: #ffffff;
-  --color-accent-soft: #1a2644;
-  --color-on-accent-soft: #b8caf5;
-  --color-accent-border: #2c3f73;
-  --color-accent-tint: rgb(157 182 239 / 0.16);
-  --color-accent-tint-soft: rgb(157 182 239 / 0.12);
+  --color-accent-soft: #1f2842;
+  --color-on-accent-soft: #a1b2d8;
+  --color-accent-border: #2c3c6b;
+  --color-accent-tint: rgb(143 168 245 / 0.16);
+  --color-accent-tint-soft: rgb(143 168 245 / 0.12);
+
   --color-photo-1: #2a2620;
   --color-photo-2: #2c2620;
   --color-photo-3: #26251f;
   --color-photo-4: #25252a;
 
-  --color-success: #9db6ef;
-  --color-success-fill: #4d73cf;
+  --color-success: #8fa8f5;
+  --color-success-fill: #2457f5;
   --color-on-success-fill: #ffffff;
-  --color-success-soft: #1a2644;
-  --color-on-success-soft: #b8caf5;
-  --color-success-border: #2c3f73;
+  --color-success-soft: #1f2842;
+  --color-on-success-soft: #a1b2d8;
+  --color-success-border: #2c3c6b;
 
-  --color-warning: #fbbf24;
-  --color-warning-fill: #d97706;
-  --color-on-warning-fill: #1c1102;
-  --color-warning-soft: #35250a;
-  --color-on-warning-soft: #fcd34d;
-  --color-warning-border: #5c421a;
+  --color-warning: #f5c26b;
+  --color-warning-fill: #b45309;
+  --color-on-warning-fill: #ffffff;
+  --color-warning-soft: #2e2210;
+  --color-on-warning-soft: #f5c26b;
+  --color-warning-border: #4d3a17;
 
-  --color-danger: #fca5a5;
+  --color-danger: #f4a8a2;
   --color-danger-fill: #dc2626;
   --color-on-danger-fill: #ffffff;
-  --color-danger-soft: #3a1618;
-  --color-on-danger-soft: #fca5a5;
-  --color-danger-border: #632626;
+  --color-danger-soft: #34181a;
+  --color-on-danger-soft: #f4a8a2;
+  --color-danger-border: #5c2a2a;
 
-  --color-focus: #9db6ef;
-  --color-focus-halo: #0c0e10;
+  --color-done-soft: #12301f;
+  --color-on-done-soft: #86d9a3;
+
+  --color-band-fill: #2457f5;
+  --color-on-band-fill: #ffffff;
+  --color-nav-text: #a1a1aa;
+  --color-nav-active-bg: #26262b;
+  --color-nav-hover-bg: #26262b;
+  --color-nav-active-icon: #a1b2d8;
+
+  --color-focus: #8fa8f5;
+  --color-focus-halo: #0e0e10;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
   --shadow-md: 0 8px 24px -6px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.05);

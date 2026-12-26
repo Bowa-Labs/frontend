@@ -4,6 +4,7 @@ import './globals.css';
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
 import { ToastProvider } from '@/components/ui/ToastProvider';
 import { ConfirmProvider } from '@/components/ui/ConfirmProvider';
+import { THEME_INIT_SCRIPT } from '@/lib/theme';
 
 // Self-hosted by next/font (no runtime request to Google). Geist is the UI text face, Geist Mono is
 // for links and codes.
@@ -31,14 +32,20 @@ export const viewport: Viewport = {
   // Required for env(safe-area-inset-*) to resolve — every current iPhone
   // has a notch/Dynamic Island and a home indicator the fixed nav must clear.
   viewportFit: 'cover',
-  // Light mode only for now — see tokens.css. Revisit once a real theme toggle exists.
-  colorScheme: 'light',
-  themeColor: '#fafafa',
+  // Follows the device; Settings can force Light or Dark (see lib/theme.ts and tokens.css).
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e0e10' },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <ServiceWorkerRegistration />
         <ToastProvider>

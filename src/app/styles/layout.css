@@ -363,20 +363,20 @@
     font-size: var(--text-base);
     line-height: var(--leading-base);
     font-weight: var(--weight-medium);
-    color: var(--color-text-secondary);
+    color: var(--color-nav-text);
     text-decoration: none;
   }
   .navlink:hover {
-    background: var(--color-surface-hover);
+    background: var(--color-nav-hover-bg);
     text-decoration: none;
   }
   .navlink[aria-current='page'] {
-    background: var(--color-surface-hover);
+    background: var(--color-nav-active-bg);
     color: var(--color-text);
     font-weight: var(--weight-semibold);
   }
   .navlink[aria-current='page'] .nav-icon {
-    color: var(--color-accent);
+    color: var(--color-nav-active-icon);
   }
   .navlink-badge {
     margin-inline-start: auto;
