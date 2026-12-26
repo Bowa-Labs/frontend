@@ -2162,6 +2162,14 @@ button.order-row:hover {
 .band-small {
   font-size: var(--text-base);
 }
+/* The day's figures, side by side; they wrap under each other on a narrow screen. */
+.band-figures {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
 .band-label {
   font-size: var(--text-base);
   font-weight: var(--weight-medium);
@@ -2246,10 +2254,17 @@ button.order-row:hover {
   .band-headline {
     font-size: 2rem;
   }
+  .band-figures {
+    flex-wrap: nowrap;
+    margin-inline-end: 4rem;
+    gap: var(--space-6);
+  }
   .band-side {
-    padding-inline-start: var(--space-8);
+    padding-inline-start: var(--space-6);
     border-inline-start: 1px solid rgb(255 255 255 / 0.35);
-    margin-inline-end: 8.75rem;
+  }
+  .band-amount {
+    white-space: nowrap;
   }
   .band-amount {
     font-size: 2.75rem;

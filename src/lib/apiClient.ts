@@ -1,4 +1,4 @@
-import type { AdminOverview, AdminShopDetail, AdminShopRow, AdminUsageReport, Bank, CatalogImage, CatalogItem, ChannelSummary, ConversationMode, FeedConversation, FeedHandoff, FeedOrder, NewVariantInput, OnboardingState, PlanTier, SellerProfile, SellerStatus, SuspensionReason, TranscriptMessage, UsageSummary } from './types';
+import type { AdminOverview, AdminShopDetail, AdminShopRow, AdminUsageReport, Bank, CatalogImage, CatalogItem, ChannelSummary, ConversationMode, ChatsRepliedToday, FeedConversation, FeedHandoff, FeedOrder, NewVariantInput, OnboardingState, PlanTier, SellerProfile, SellerStatus, SuspensionReason, TranscriptMessage, UsageSummary } from './types';
 
 export const DEFAULT_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3000';
 
@@ -88,6 +88,10 @@ export function sendSellerMessage(token: string, conversationId: string, text: s
     method: 'POST',
     body: JSON.stringify({ text }),
   });
+}
+
+export function getChatsRepliedToday(token: string): Promise<{ chatsReplied: ChatsRepliedToday }> {
+  return request(token, '/feed/stats/today');
 }
 
 export function getHandoffs(token: string, status?: string): Promise<{ handoffs: FeedHandoff[] }> {
