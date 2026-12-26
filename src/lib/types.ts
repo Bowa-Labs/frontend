@@ -69,6 +69,13 @@ export interface FeedOrder {
   createdAt: string;
 }
 
+/** Chats the shop replied to today, in the seller's own day. "You" is chats the owner wrote in. */
+export interface ChatsRepliedToday {
+  total: number;
+  byBowa: number;
+  bySeller: number;
+}
+
 export interface FeedHandoff {
   _id: string;
   conversationId: string;
