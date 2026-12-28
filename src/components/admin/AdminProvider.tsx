@@ -8,6 +8,8 @@ const POLL_MS = 60_000;
 
 interface AdminContextValue {
   token: string;
+  /** The signed-in team member's email, kept from sign-in so the account menu can show it. */
+  email: string | null;
   /** The overview for this month. Null until the first load. The sidebar's counts and the Overview page both read it. */
   overview: AdminOverview | null;
   overviewError: unknown;
@@ -31,6 +33,7 @@ export function useAdmin(): AdminContextValue {
 export function AdminProvider({ token, setToken, children }: { token: string; setToken: (token: string | null) => void; children: ReactNode }) {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [overviewError, setOverviewError] = useState<unknown>(null);
+  const [email] = useState<string | null>(() => (typeof window === 'undefined' ? null : localStorage.getItem('shoply_admin_email')));
 
   const refreshOverview = useCallback(async () => {
     try {
@@ -57,12 +60,13 @@ export function AdminProvider({ token, setToken, children }: { token: string; se
   // Safe to call with a session the server already dropped: logging out twice is a no-op there.
   const signOut = useCallback(() => {
     void adminLogout(token).catch(() => undefined);
+    localStorage.removeItem('shoply_admin_email');
     setToken(null);
   }, [token, setToken]);
 
   const value = useMemo<AdminContextValue>(
-    () => ({ token, overview, overviewError, refreshOverview, signOut }),
-    [token, overview, overviewError, refreshOverview, signOut],
+    () => ({ token, email, overview, overviewError, refreshOverview, signOut }),
+    [token, email, overview, overviewError, refreshOverview, signOut],
   );
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 }

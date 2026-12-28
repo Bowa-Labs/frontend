@@ -91,9 +91,9 @@ export const PLAN_DETAILS: Record<PlanTier, { priceMinor: number; orders: number
 };
 
 export const SUSPENSION_REASON: Record<SuspensionReason, string> = {
-  UNPAID_INVOICE: 'Unpaid invoice',
-  POLICY_VIOLATION: 'Policy violation',
-  SELLER_REQUEST: 'Seller asked for a pause',
+  UNPAID_INVOICE: 'Payment failed',
+  POLICY_VIOLATION: 'Misuse or abuse',
+  SELLER_REQUEST: 'Seller asked to pause',
   OTHER: 'Other',
 };
 
@@ -107,7 +107,8 @@ export const SETUP_STEP: Record<SetupStepKey, string> = {
 };
 
 export const ATTENTION: Record<AttentionKind, { label: string; tone: Tone }> = {
-  WHATSAPP_REQUESTED: { label: 'WhatsApp requested', tone: 'info' },
+  TRIAL_LIMIT_REACHED: { label: 'Trial limit reached', tone: 'danger' },
+  WHATSAPP_REQUESTED: { label: 'Asked for WhatsApp', tone: 'warning' },
   TRIAL_ENDING: { label: 'Trial ending', tone: 'warning' },
   STUCK_IN_SETUP: { label: 'Stuck in setup', tone: 'warning' },
   OVER_PLAN: { label: 'Over plan', tone: 'danger' },
