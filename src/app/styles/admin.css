@@ -85,7 +85,7 @@
 }
 
 .ad-page {
-  max-inline-size: 912px;
+  max-inline-size: 1040px;
   margin-inline: auto;
   padding: var(--space-6) var(--space-4) var(--space-16);
 }
@@ -318,7 +318,9 @@
   color: var(--color-text-secondary);
 }
 .ad-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-block-end: var(--space-2);
   color: var(--color-text-secondary);
 }
@@ -644,4 +646,10 @@
 }
 .ad-choice > span {
   flex: 1;
+}
+
+.ad-empty b {
+  display: block;
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
 }

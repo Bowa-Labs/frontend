@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { Wordmark } from '@/components/ui/Wordmark';
 import { NavIcon } from '@/components/shell/navItems';
 import { useAdmin } from './AdminProvider';
 import { ADMIN_NAV, isAdminNavActive } from './adminNav';
@@ -41,10 +42,7 @@ export function AdminSidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <span className="ad-brand">
-          <img src="/bowa-mark.png" alt="" width={24} height={24} />
-          <strong>Bowa</strong>
-        </span>
+        <Wordmark size="md" href="/admin" />
       </div>
 
       <nav className="sidebar-nav" aria-label="Main">
