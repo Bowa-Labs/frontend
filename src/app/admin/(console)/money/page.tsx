@@ -15,6 +15,7 @@ const money = (minor: number) => formatMoney(minor).replace('GH₵ ', 'GH₵');
 const longMonth = (period: string) => new Date(`${period}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function PaidChart({ daily }: { daily: AdminUsageReport['daily'] }) {
+  const [active, setActive] = useState<number | null>(null);
   const max = Math.max(10, ...daily.map((d) => d.orders));
   const top = Math.ceil(max / 30) * 30;
   const W = 800;
@@ -23,31 +24,55 @@ function PaidChart({ daily }: { daily: AdminUsageReport['daily'] }) {
   const bw = (W - pad.l) / Math.max(daily.length, 1);
   const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / top);
   const ticks = [0, top / 3, (2 * top) / 3, top];
+  const dayLabel = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const cur = active !== null ? daily[active] : null;
+  const tipLeft = active !== null ? ((pad.l + active * bw + bw / 2) / W) * 100 : 0;
+
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Paid orders per day">
-      {ticks.map((t) => (
-        <g key={t}>
-          <line className="ad-grid" x1={pad.l} x2={W} y1={y(t)} y2={y(t)} />
-          <text className="ad-axis" x={pad.l - 6} y={y(t) + 4} textAnchor="end">
-            {t}
-          </text>
-        </g>
-      ))}
-      <g className="ad-bars">
-        {daily.map((d, i) => (
-          <rect key={d.date} x={pad.l + i * bw + bw * 0.2} width={bw * 0.6} y={y(d.orders)} height={Math.max(0, y(0) - y(d.orders))} rx={2}>
-            <title>{`${d.date}: ${d.orders}`}</title>
-          </rect>
+    <div className="ad-chart-wrap" onMouseLeave={() => setActive(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Paid orders per day">
+        {ticks.map((t) => (
+          <g key={t}>
+            <line className="ad-grid" x1={pad.l} x2={W} y1={y(t)} y2={y(t)} />
+            <text className="ad-axis" x={pad.l - 6} y={y(t) + 4} textAnchor="end">
+              {Math.round(t)}
+            </text>
+          </g>
         ))}
-      </g>
-      {daily.map((d, i) =>
-        [0, 6, 13, 20, 27].includes(i) ? (
-          <text key={d.date} className="ad-axis" x={pad.l + i * bw + bw / 2} y={H - 6} textAnchor="middle">
-            {new Date(d.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}
-          </text>
-        ) : null,
+        <g className="ad-bars">
+          {daily.map((d, i) => (
+            <g key={d.date}>
+              <rect className="ad-hit" x={pad.l + i * bw} width={bw} y={pad.t} height={H - pad.t - pad.b} onMouseEnter={() => setActive(i)} />
+              <rect
+                className={active === i ? 'ad-bar-on' : active !== null ? 'ad-bar-dim' : undefined}
+                x={pad.l + i * bw + bw * 0.2}
+                width={bw * 0.6}
+                y={y(d.orders)}
+                height={Math.max(0, y(0) - y(d.orders))}
+                rx={2}
+                tabIndex={0}
+                aria-label={`${dayLabel(d.date)}: ${d.orders} paid ${d.orders === 1 ? 'order' : 'orders'}`}
+                onFocus={() => setActive(i)}
+                onBlur={() => setActive(null)}
+              />
+            </g>
+          ))}
+        </g>
+        {daily.map((d, i) =>
+          [0, 6, 13, 20, 27].includes(i) ? (
+            <text key={d.date} className="ad-axis" x={pad.l + i * bw + bw / 2} y={H - 6} textAnchor="middle">
+              {new Date(d.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}
+            </text>
+          ) : null,
+        )}
+      </svg>
+      {cur && (
+        <div className="ad-tip" style={{ left: `${tipLeft}%` }} role="status">
+          <b>{cur.orders}</b> paid {cur.orders === 1 ? 'order' : 'orders'}
+          <span>{dayLabel(cur.date)}</span>
+        </div>
       )}
-    </svg>
+    </div>
   );
 }
 

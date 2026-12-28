@@ -653,3 +653,35 @@
   color: var(--color-text);
   font-weight: var(--weight-semibold);
 }
+
+.ad-chart-wrap {
+  position: relative;
+}
+.ad-hit {
+  fill: transparent;
+}
+.ad-bars rect.ad-bar-dim {
+  opacity: 0.45;
+}
+.ad-bars rect[tabindex] {
+  outline: none;
+}
+.ad-tip {
+  position: absolute;
+  inset-block-start: 0;
+  transform: translate(-50%, -4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ad-tip span {
+  font-size: var(--text-xs);
+  opacity: 0.75;
+}
