@@ -16,13 +16,13 @@ const longMonth = (period: string) => new Date(`${period}-01T00:00:00Z`).toLocal
 
 function PaidChart({ daily }: { daily: AdminUsageReport['daily'] }) {
   const max = Math.max(10, ...daily.map((d) => d.orders));
-  const top = Math.ceil(max / 10) * 10;
+  const top = Math.ceil(max / 30) * 30;
   const W = 800;
   const H = 200;
   const pad = { l: 32, b: 24, t: 8 };
   const bw = (W - pad.l) / Math.max(daily.length, 1);
   const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / top);
-  const ticks = [0, top / 3, (2 * top) / 3, top].map(Math.round);
+  const ticks = [0, top / 3, (2 * top) / 3, top];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Paid orders per day">
       {ticks.map((t) => (
@@ -41,7 +41,7 @@ function PaidChart({ daily }: { daily: AdminUsageReport['daily'] }) {
         ))}
       </g>
       {daily.map((d, i) =>
-        [0, 6, 13, 20, daily.length - 1].includes(i) ? (
+        [0, 6, 13, 20, 27].includes(i) ? (
           <text key={d.date} className="ad-axis" x={pad.l + i * bw + bw / 2} y={H - 6} textAnchor="middle">
             {new Date(d.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}
           </text>
@@ -99,13 +99,15 @@ export default function MoneyPage() {
           <h1 className="ad-title">Money</h1>
           <p className="ad-sub">What shops paid and what the model cost.</p>
         </div>
-        <select className="select ad-month" aria-label="Month" value={period} onChange={(e) => setPeriod(e.target.value)}>
-          {periods.map((p) => (
-            <option key={p} value={p}>
-              {longMonth(p)}
-            </option>
-          ))}
-        </select>
+        <div className="ad-flex" role="group" aria-label="Month">
+          <button type="button" className="ad-btn ad-step" aria-label="Previous month" disabled={periods.indexOf(period) >= periods.length - 1} onClick={() => setPeriod(periods[periods.indexOf(period) + 1]!)}>
+            ‹
+          </button>
+          <strong>{longMonth(period)}</strong>
+          <button type="button" className="ad-btn ad-step" aria-label="Next month" disabled={periods.indexOf(period) <= 0} onClick={() => setPeriod(periods[periods.indexOf(period) - 1]!)}>
+            ›
+          </button>
+        </div>
       </header>
 
       {error != null && <Alert variant="danger">{adminMessage(error, 'Could not load this month.')}</Alert>}
@@ -163,7 +165,7 @@ export default function MoneyPage() {
                 {report.sellers.map((r) => (
                   <tr key={r.sellerId}>
                     <td>{r.shopName}</td>
-                    <td>{r.plan ? PLAN_NAME[r.plan] : 'Free trial'}</td>
+                    <td className={r.plan ? undefined : 'ad-muted'}>{r.plan ? PLAN_NAME[r.plan] : 'Free trial'}</td>
                     <td className="num">{r.chats.toLocaleString()}</td>
                     <td className="num">{r.orders.toLocaleString()}</td>
                     <td className="num">{usd(r.llmCostUsd)}</td>

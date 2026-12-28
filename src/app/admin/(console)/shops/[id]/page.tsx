@@ -94,17 +94,17 @@ export default function AdminShopPage() {
   const over = !trial && ((ordersCap != null && ordersNow > ordersCap) || (chatsCap != null && chatsNow > chatsCap));
   const limitHit = trial && (trial.ended || ordersNow >= trial.orders.limit || chatsNow >= trial.chats.limit);
   const trialEnding = trial && !limitHit && trial.startedAt && trial.daysLeft <= 7;
-  const done = shop.checklist.filter((c) => c.done).length;
   const next = shop.checklist.find((c) => !c.done && c.key !== 'activated');
   const live = shop.checklist.find((c) => c.key === 'activated')?.done;
-  const stuck = shop.status === 'ONBOARDING' && next;
   const tagClass = shop.status === 'LIVE' ? 'ad-tag ad-tag--live' : suspended ? 'ad-tag ad-tag--danger' : 'ad-tag';
   const tagText = shop.status === 'LIVE' ? 'Live' : suspended ? 'Suspended' : shop.status === 'ONBOARDING' ? 'Setting up' : shop.status;
+
+  const history = [...shop.history, ...(shop.activatedAt ? [{ at: shop.activatedAt, text: 'Shop went live' }] : []), { at: shop.createdAt, text: 'Signed up' }].sort((a, b) => b.at.localeCompare(a.at));
 
   const banner = (() => {
     if (suspended) return null;
     if (limitHit) return { danger: true, title: 'Trial limit reached', text: `${ordersNow} of ${trial.orders.limit} orders used. The bot now hands buyers to the seller.`, action: 'Set plan', kind: 'plan' as const };
-    if (over) return { danger: true, title: 'Over plan', text: `${formatMoney(usage.overageTotalMinor, usage.currency)} overage owed this month.`, action: 'Review plan', kind: 'plan' as const };
+    if (over) return { danger: true, title: 'Over plan', text: `${chatsCap != null && chatsNow > chatsCap ? `${chatsNow.toLocaleString()} of ${chatsCap.toLocaleString()} chats` : `${ordersNow.toLocaleString()} of ${(ordersCap ?? 0).toLocaleString()} orders`}. ${formatMoney(usage.overageTotalMinor, usage.currency).replace('GH₵ ', 'GH₵')} overage owed.`, action: 'Review plan', kind: 'plan' as const };
     if (trialEnding && trial) return { danger: false, title: 'Trial ending', text: `Ends in ${plural(trial.daysLeft, 'day')}. ${trial.orders.used} of ${trial.orders.limit} orders used.`, action: 'Set plan', kind: 'plan' as const };
     if (shop.whatsappRequestedAt && !shop.channels.some((c) => c.kind === 'whatsapp')) return { danger: false, title: 'Asked for WhatsApp', text: `Asked ${shortStamp(shop.whatsappRequestedAt)}. No number connected.`, action: 'Connect WhatsApp', kind: 'wa' as const };
     return null;
@@ -116,9 +116,12 @@ export default function AdminShopPage() {
         ← Shops
       </Link>
       <header className="ad-head">
-        <div className="ad-name">
-          <h1 className="ad-title">{shop.shopName}</h1>
-          <span className={tagClass}>{tagText}</span>
+        <div>
+          <div className="ad-name">
+            <h1 className="ad-title">{shop.shopName}</h1>
+            <span className={tagClass}>{tagText}</span>
+          </div>
+          <p className="ad-sub ad-sub--wide">{shop.email ?? 'No email'} · signed up {fullDay(shop.createdAt)}</p>
         </div>
         <div className="ad-flex">
           <MenuButton
@@ -128,7 +131,7 @@ export default function AdminShopPage() {
               suspended ? { label: 'Reinstate shop', onSelect: () => setPanel('reinstate') } : { label: 'Suspend shop', onSelect: () => setPanel('suspend'), disabled: closed, danger: true },
               { label: shop.plan ? 'Change plan' : 'Choose a plan', onSelect: () => setPanel('plan'), disabled: closed },
             ]}
-            icon={<span>More</span>}
+            icon={<span className="ad-more">More</span>}
           />
         </div>
       </header>
@@ -152,7 +155,7 @@ export default function AdminShopPage() {
             <p className="ad-banner-title">{banner.title}</p>
             <p className="ad-row-note">{banner.text}</p>
           </div>
-          <button type="button" className="ad-btn" onClick={() => setPanel(banner.kind)}>
+          <button type="button" className="ad-btn ad-btn--primary" onClick={() => setPanel(banner.kind)}>
             {banner.action}
           </button>
         </div>
@@ -164,7 +167,7 @@ export default function AdminShopPage() {
           <div className="ad-row-main">
             <p className="ad-row-title">{trial ? 'Free trial' : shop.plan ? PLAN_NAME[shop.plan] : 'No plan'}</p>
             <p className="ad-row-note">
-              {trial ? (trial.startedAt ? `${plural(trial.daysLeft, 'day')} left` : 'Starts at the first buyer message') : usage.plan ? `${formatMoney(usage.plan.priceMinor, usage.currency)} a month` : 'No plan set'}
+              {trial ? (trial.startedAt ? `${plural(trial.daysLeft, 'day')} left` : 'Starts at the first buyer message') : usage.plan ? `${formatMoney(usage.plan.priceMinor, usage.currency).replace('GH₵ ', 'GH₵')} a month` : 'No plan set'}
             </p>
           </div>
           <button type="button" className="ad-btn" onClick={() => setPanel('plan')} disabled={closed}>
@@ -172,8 +175,8 @@ export default function AdminShopPage() {
           </button>
         </div>
         <div className="ad-meters">
-          <Meter label="Orders" used={ordersNow} cap={ordersCap} />
-          <Meter label="Chats" used={chatsNow} cap={chatsCap} />
+          <Meter label="Orders" noun="orders" used={ordersNow} cap={ordersCap} />
+          <Meter label="Chats" noun="chats" used={chatsNow} cap={chatsCap} />
         </div>
       </section>
 
@@ -184,9 +187,14 @@ export default function AdminShopPage() {
       <section className="ad-card">
         {live && !showSteps ? (
           <div className="ad-row">
-            <div className="ad-row-main">
-              <p className="ad-row-title">Setup complete</p>
-              <p className="ad-row-note">{shop.activatedAt ? `Live since ${fullDay(shop.activatedAt)}` : 'Live'}</p>
+            <div className="ad-flex">
+              <span className="ad-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </span>
+              <div className="ad-row-main">
+                <p className="ad-row-title">Setup complete</p>
+                <p className="ad-row-note">{shop.activatedAt ? `Live since ${fullDay(shop.activatedAt)}` : 'Live'}</p>
+              </div>
             </div>
             <button type="button" className="ad-link" onClick={() => setShowSteps(true)}>
               Show steps
@@ -218,7 +226,6 @@ export default function AdminShopPage() {
             )}
           </>
         )}
-        {stuck && <p className="ad-row ad-row-note">{done} of {shop.checklist.length} steps done.</p>}
       </section>
 
       <h2 className="ad-section-title">Account</h2>
@@ -228,14 +235,14 @@ export default function AdminShopPage() {
         <Fact label="Payout account" value={shop.checklist.find((c) => c.key === 'payout')?.done ? 'Set' : 'Not set'} />
       </section>
 
-      {shop.history.length > 0 && (
+      {history.length > 0 && (
         <>
           <h2 className="ad-section-title">History</h2>
           <section className="ad-card">
-            {shop.history.map((h) => (
+            {history.map((h) => (
               <div key={`${h.at}-${h.text}`} className="ad-row">
                 <p>{h.text}</p>
-                <span className="ad-row-side">{shortStamp(h.at)}</span>
+                <span className="ad-row-side">{fullDay(h.at)}</span>
               </div>
             ))}
           </section>
@@ -271,7 +278,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Meter({ label, used, cap }: { label: string; used: number; cap: number | null }) {
+function Meter({ label, noun, used, cap }: { label: string; noun: string; used: number; cap: number | null }) {
   const share = cap && cap > 0 ? used / cap : 0;
   const over = cap != null && used > cap;
   return (
@@ -279,7 +286,7 @@ function Meter({ label, used, cap }: { label: string; used: number; cap: number 
       <p className="ad-row-note">{label}</p>
       <p className="ad-meter-value">
         <b className={over ? 'ad-reason--danger' : undefined}>{used.toLocaleString()}</b>
-        {cap != null && <span className="ad-row-note"> of {cap.toLocaleString()}</span>}
+        {cap != null && <span className="ad-row-note"> of {cap.toLocaleString()} {noun}</span>}
       </p>
       <div className={`ad-bar${over ? ' ad-bar--over' : ''}`}>
         <span style={{ inlineSize: `${Math.min(100, share * 100)}%` }} />
@@ -312,7 +319,6 @@ function ChatApps({ shop, token, onChanged, onConnect }: { shop: AdminShopDetail
   return (
     <section className="ad-card">
       {error && <Alert variant="danger">{error}</Alert>}
-      {shop.channels.length === 0 && <p className="ad-row ad-row-note">No chat app connected.</p>}
       {shop.channels.map((channel) => {
         const link = issued[channel.routingId]?.ownerBindingUrl ?? channel.ownerBindingUrl;
         const linked = channel.sellerContactId != null;
@@ -320,11 +326,11 @@ function ChatApps({ shop, token, onChanged, onConnect }: { shop: AdminShopDetail
         return (
           <div key={channel.routingId} className="ad-row">
             <div className="ad-row-main">
-              <p className="ad-row-title">
-                {CHANNEL_KIND[channel.kind]} {channel.displayName ? <span className="ad-row-note">{channel.displayName}</span> : null}
-              </p>
+              <p className="ad-row-title">{CHANNEL_KIND[channel.kind]}</p>
               <p className="ad-row-note">
-                {!channel.active ? 'Not active' : linked ? 'Connected, alerts reach the seller' : 'Connected, not receiving alerts (owner not linked)'}
+                {channel.displayName ?? ''}
+                {channel.displayName && !linked ? ' · ' : ''}
+                {!linked && (channel.active ? 'Not receiving alerts, owner not linked' : 'Not active')}
                 {!linked && expires && (link ? ` · link ${expires.text}` : ' · the last link expired')}
               </p>
               {link && (
@@ -334,6 +340,7 @@ function ChatApps({ shop, token, onChanged, onConnect }: { shop: AdminShopDetail
                 </div>
               )}
             </div>
+            {linked && channel.active && <span className="ad-tag ad-tag--live">Connected</span>}
             {!linked && (
               <button type="button" className="ad-btn" disabled={issuing === channel.routingId} onClick={() => void issue(channel.routingId)}>
                 {issuing === channel.routingId ? 'Issuing…' : 'Issue new link'}

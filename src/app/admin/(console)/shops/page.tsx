@@ -8,7 +8,6 @@ import { useAdmin } from '@/components/admin/AdminProvider';
 import { ApiError, listAdminSellers } from '@/lib/apiClient';
 import { adminMessage } from '@/lib/adminError';
 import { plural, planLabel } from '@/lib/adminShops';
-import { SELLER_STATUS } from '@/lib/labels';
 import { timeAgo } from '@/lib/time';
 import type { AdminShopRow } from '@/lib/types';
 
@@ -19,7 +18,7 @@ const TABS: Array<{ key: Tab; label: string }> = [
   { key: 'onboarding', label: 'Setting up' },
   { key: 'suspended', label: 'Suspended' },
 ];
-const STATUS_LABEL = { ...Object.fromEntries(Object.entries(SELLER_STATUS).map(([k, v]) => [k, v.label])), ONBOARDING: 'Setting up' } as Record<string, string>;
+const STATUS_LABEL: Record<string, string> = { LIVE: 'Live', ONBOARDING: 'Setting up', SUSPENDED: 'Suspended' };
 const statusTag = (status: string) => (status === 'LIVE' ? 'ad-tag ad-tag--live' : status === 'SUSPENDED' ? 'ad-tag ad-tag--danger' : 'ad-tag');
 
 export default function AdminShopsPage() {
@@ -78,7 +77,7 @@ export default function AdminShopsPage() {
                 <span className="ad-tab-count">{count(t.key)}</span>
               </button>
             ))}
-            <input className="input ad-search" type="search" placeholder="Search shops" aria-label="Search shops" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input className="input ad-search" type="search" placeholder="Search by shop or email" aria-label="Search by shop or email" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
 
           <div className="ad-card">
@@ -101,18 +100,18 @@ export default function AdminShopsPage() {
                     <tr key={shop.id} data-href={`/admin/shops/${shop.id}`} onClick={() => router.push(`/admin/shops/${shop.id}`)}>
                       <td>
                         <p className="ad-row-title">
-                          {shop.shopName}
                           {needy.has(shop.id) && <span className="ad-dot" role="img" aria-label="Needs you" />}
+                          {shop.shopName}
                         </p>
                         <p className="ad-row-note">{shop.email ?? 'No email'}</p>
                       </td>
                       <td>
                         <span className={statusTag(shop.status)}>{STATUS_LABEL[shop.status] ?? shop.status}</span>
                       </td>
-                      <td>{shop.plan ? planLabel(shop.plan) : 'Free trial'}</td>
+                      <td className={shop.plan ? undefined : 'ad-muted'}>{shop.plan ? planLabel(shop.plan) : 'Free trial'}</td>
                       <td className="num">{shop.chats.toLocaleString()}</td>
                       <td className="num">{shop.orders.toLocaleString()}</td>
-                      <td>{shop.lastBuyerChatAt ? timeAgo(shop.lastBuyerChatAt) : 'None yet'}</td>
+                      <td className="ad-muted">{shop.lastBuyerChatAt ? timeAgo(shop.lastBuyerChatAt) : 'None yet'}</td>
                     </tr>
                   ))}
                 </tbody>
