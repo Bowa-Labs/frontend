@@ -8,7 +8,7 @@
  * (Previously --accent/--danger/--warning were single values never
  * redefined for dark mode, so #0f766e on #0a0a0a measured 2.2:1 — unreadable.)
  *
- * Dark mode is duplicated :root blocks, NOT light-dark() — that function
+ * Dark mode is a [data-theme] override block, NOT light-dark() — that function
  * needs Safari 17.5+, and sellers keep iPhones for years without updating.
  * Where light-dark() is unsupported the whole declaration is invalid and
  * custom properties fall back to nothing, so the app would render unstyled.
@@ -26,6 +26,7 @@
   /* Soft borderless form fields and setting rows. */
   --color-field: #f1f1f3;
   --color-field-hover: #ebebee;
+  --color-surface-faint: #fafafa;
   --color-overlay: rgb(24 24 27 / 0.45);
 
   /* text hierarchy — muted is #71717a to match the design: 4.83:1 on white, ~4.47:1 on the canvas
@@ -37,6 +38,7 @@
 
   /* borders — `border` is what inputs use (visible), `border-subtle` is cards and dividers */
   --color-border-subtle: #e4e4e7;
+  --color-divider-faint: #f0f0f2;
   --color-border: #d4d4d8;
   --color-border-strong: #b4b4bc;
 
@@ -106,7 +108,9 @@
   --color-focus: #2457f5;
   --color-focus-halo: #ffffff;
 
+  --shadow-sm: 0 1px 2px rgb(24 24 27 / 0.08);
   --shadow-md: 0 4px 12px -2px rgb(24 24 27 / 0.08), 0 12px 24px -8px rgb(24 24 27 / 0.14);
+  --shadow-lg: 0 8px 24px rgb(24 24 27 / 0.12);
 
   /* spacing — 4px base */
   --space-0: 0;
@@ -212,6 +216,7 @@
     --color-surface-hover: #202024;
     --color-field: #26262b;
     --color-field-hover: #2d2d33;
+    --color-surface-faint: #141417;
     --color-overlay: rgb(0 0 0 / 0.65);
 
     --color-text: #fafafa;
@@ -221,6 +226,7 @@
     --color-text-body: #d4d4d8;
 
     --color-border-subtle: #2e2e33;
+    --color-divider-faint: #232327;
     --color-border: #3a3a40;
     --color-border-strong: #54545c;
 
@@ -281,7 +287,9 @@
     --color-focus: #8fa8f5;
     --color-focus-halo: #0e0e10;
 
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
     --shadow-md: 0 8px 24px -6px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.05);
+    --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.55);
   }
 }
 
@@ -294,6 +302,7 @@
   --color-surface-hover: #202024;
   --color-field: #26262b;
   --color-field-hover: #2d2d33;
+  --color-surface-faint: #141417;
   --color-overlay: rgb(0 0 0 / 0.65);
 
   --color-text: #fafafa;
@@ -303,6 +312,7 @@
   --color-text-body: #d4d4d8;
 
   --color-border-subtle: #2e2e33;
+  --color-divider-faint: #232327;
   --color-border: #3a3a40;
   --color-border-strong: #54545c;
 
@@ -363,5 +373,7 @@
   --color-focus: #8fa8f5;
   --color-focus-halo: #0e0e10;
 
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
   --shadow-md: 0 8px 24px -6px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.55);
 }
