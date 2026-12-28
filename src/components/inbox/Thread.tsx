@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ApiError, answerHandoff, getConversationMessages, handBackConversation, sendSellerMessage, takeoverConversation } from '@/lib/apiClient';
+import { ApiError, getConversationMessages, handBackConversation, sendSellerMessage, takeoverConversation } from '@/lib/apiClient';
 import { sellerMessage } from '@/lib/errorMessage';
 import { orderName } from '@/lib/orderLines';
 import { useFeed } from '@/components/shell/FeedProvider';
@@ -21,13 +21,11 @@ interface Chat {
 }
 
 const CHANNEL = { whatsapp: 'WhatsApp', telegram: 'Telegram' } as const;
-const QUICK_REPLIES = ['Let me check and get back to you.', 'Thank you for your patience.'];
 
 /**
  * One buyer's chat. Bowa answers until you take over; then you write to the buyer yourself, and
  * hand the chat back when you are done. A question Bowa couldn't answer is marked in the chat and
- * can also be answered once without taking over: the box starts with Bowa's suggested reply, and
- * Bowa carries on afterwards. Taking over keeps that suggestion as the first quick reply.
+ * waits for you to take over; Bowa's suggested reply then becomes the starting draft.
  * The messages are fetched again whenever the live feed reports a chat changed. Keyed by the
  * caller on the conversation, so switching chats resets the draft.
  */
@@ -41,8 +39,6 @@ export function Thread({ token, conversationId }: { token: string; conversationI
   const [reloads, setReloads] = useState(0);
   // null until the seller types: the box then shows Bowa's suggested reply, if there is one.
   const [typed, setDraft] = useState<string | null>(null);
-  // Taking over closes Bowa's question, so its suggested reply is kept here.
-  const [suggestion, setSuggestion] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -86,7 +82,6 @@ export function Thread({ token, conversationId }: { token: string; conversationI
   const youHaveIt = chat.mode === 'SELLER_TAKEOVER';
   const handoff = youHaveIt ? null : (handoffs.find((h) => h.conversationId === conversationId) ?? null);
   const order = orders.find((o) => o.conversationId === conversationId && o.number != null) ?? null;
-  const quickReplies = suggestion ? [suggestion, ...QUICK_REPLIES] : QUICK_REPLIES;
   const firstName = chat.buyer.name.split(' ')[0] || chat.buyer.name;
   const draft = typed ?? handoff?.suggestedReply ?? '';
 
@@ -115,7 +110,8 @@ export function Thread({ token, conversationId }: { token: string; conversationI
       confirmLabel: "Yes, I'll handle it",
     });
     if (!ok) return;
-    setSuggestion(handoff?.suggestedReply ?? null);
+    // Taking over closes Bowa's question, so its suggested reply carries over as the draft.
+    setDraft(handoff?.suggestedReply ?? null);
     await run(() => takeoverConversation(token, conversationId), 'Could not take over that chat.');
   }
 
@@ -130,8 +126,7 @@ export function Thread({ token, conversationId }: { token: string; conversationI
   async function handleSend() {
     const text = draft.trim();
     if (!text || busy) return;
-    const send = handoff ? () => answerHandoff(token, handoff._id, text) : () => sendSellerMessage(token, conversationId, text);
-    if (await run(send, 'Could not send that message.')) setDraft(handoff ? null : '');
+    if (await run(() => sendSellerMessage(token, conversationId, text), 'Could not send that message.')) setDraft('');
   }
 
   return (
@@ -171,22 +166,11 @@ export function Thread({ token, conversationId }: { token: string; conversationI
         {handoff && <p className="thread-marker">Bowa couldn&apos;t answer this and passed it to you</p>}
       </div>
 
-      <footer className={`thread-foot${youHaveIt || handoff ? '' : ' thread-foot--note'}`}>
+      <footer className={`thread-foot${youHaveIt ? '' : ' thread-foot--note'}`}>
         {actionError && <Alert variant="danger" inline>{actionError}</Alert>}
-        {youHaveIt || handoff ? (
+        {youHaveIt ? (
           <>
-            <p className="thread-hint">
-              {youHaveIt ? 'You\u2019re replying. Bowa is paused in this chat.' : 'Send one answer and Bowa carries on. Take over to keep chatting yourself.'}
-            </p>
-            {youHaveIt && (
-              <div className="quick-replies">
-                {quickReplies.map((reply) => (
-                  <button key={reply} type="button" className="quick-reply" onClick={() => setDraft(reply)}>
-                    {reply}
-                  </button>
-                ))}
-              </div>
-            )}
+            <p className="thread-hint">You&rsquo;re replying. Bowa is paused in this chat.</p>
             <div className="composer">
               <textarea
                 rows={2}
@@ -204,6 +188,8 @@ export function Thread({ token, conversationId }: { token: string; conversationI
               </button>
             </div>
           </>
+        ) : handoff ? (
+          <p>Bowa is waiting for you on this one. Take over to reply yourself, and hand the chat back when you&rsquo;re done.</p>
         ) : (
           <p>Bowa is replying in this chat. Take over to write to the buyer yourself.</p>
         )}

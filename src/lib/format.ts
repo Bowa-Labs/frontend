@@ -5,6 +5,13 @@ export function formatMoney(minor: number, currency = 'GHS'): string {
   return `${currency === 'GHS' ? 'GH₵' : currency} ${formatted}`;
 }
 
+/** "233245550142" as "+233 24 555 0142"; anything that is not a Ghana number is left as it was typed. */
+export function displayPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  const m = /^233(\d{2})(\d{3})(\d{4})$/.exec(digits);
+  return m ? `+233 ${m[1]} ${m[2]} ${m[3]}` : phone;
+}
+
 export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, '')}`;
 }

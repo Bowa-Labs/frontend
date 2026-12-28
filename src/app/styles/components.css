@@ -1589,6 +1589,11 @@ button.order-row:hover {
   margin-block-start: 4px;
   font-weight: var(--weight-medium);
 }
+.order-box-sub {
+  margin-block-start: 2px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
 .order-box-link {
   display: block;
   padding-block: 4px;
@@ -2845,11 +2850,18 @@ button.product-row:hover {
   place-items: center;
   aspect-ratio: 1;
   border-radius: var(--radius-lg);
-  background: var(--color-surface-sunken);
+  background: var(--color-field);
   overflow: hidden;
   font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--color-text-secondary);
   cursor: pointer;
+}
+.product-form-camera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
 }
 .product-form-photo img {
   position: absolute;
@@ -2984,8 +2996,9 @@ button.product-row:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding-block-start: var(--space-4);
-  border-block-start: 1px solid var(--color-border-subtle);
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-field);
 }
 .product-visible-title {
   font-weight: var(--weight-medium);

@@ -38,6 +38,8 @@ export interface FeedOrder {
   /** The shop's own order number; null until the order is placed. */
   number: number | null;
   conversationId: string;
+  /** The chat app the order came in on. Absent on orders pushed live or returned by an action. */
+  channel?: 'telegram' | 'whatsapp' | null;
   buyer: {
     waId: string;
     phone: string;
