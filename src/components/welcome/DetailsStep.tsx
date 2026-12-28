@@ -1,5 +1,6 @@
 'use client';
 
+import { SHOP_CATEGORIES } from '@/lib/labels';
 import { useState } from 'react';
 import { updateProfile } from '@/lib/apiClient';
 import { sellerMessage } from '@/lib/errorMessage';
@@ -68,7 +69,14 @@ export function DetailsStep({ token, profile, refresh, onBack, onNext }: { token
         <label className="field-label" htmlFor="wizard-shop-category">
           Category
         </label>
-        <input id="wizard-shop-category" className="input" type="text" value={category} onChange={(e) => setCategory(e.target.value)} />
+        <select id="wizard-shop-category" className="select" value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">Choose a category</option>
+          {(SHOP_CATEGORIES.includes(category as (typeof SHOP_CATEGORIES)[number]) || !category ? [...SHOP_CATEGORIES] : [category, ...SHOP_CATEGORIES]).map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
       </div>
       <div className="field">
         <label className="field-label" htmlFor="wizard-shop-description">

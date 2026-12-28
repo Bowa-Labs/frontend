@@ -1,5 +1,6 @@
 'use client';
 
+import { BankMark } from '@/components/ui/BrandIcons';
 import { useEffect, useState } from 'react';
 import { getPayout, listBanks } from '@/lib/apiClient';
 import { PayoutSection } from '@/components/onboarding/PayoutSection';
@@ -39,7 +40,7 @@ export function PaymentsSection({ token, payoutConfigured, onChanged }: { token:
       </div>
       <h3 className="set-label">Payout account</h3>
       <div className="set-card">
-        <SettingsRow title={payoutConfigured ? (summary?.bankName ?? 'Bank details saved') : 'No payout account yet'} note={payoutConfigured ? summary?.line : 'Add your bank account to get paid'}>
+        <SettingsRow icon={payoutConfigured ? <BankMark name={summary?.bankName ?? 'Bank'} /> : undefined} title={payoutConfigured ? (summary?.bankName ?? 'Bank details saved') : 'No payout account yet'} note={payoutConfigured ? summary?.line : 'Add your bank account to get paid'}>
           <button type="button" className={`btn btn--${payoutConfigured ? 'ghost' : 'primary'}`} onClick={() => setOpen(true)}>
             {payoutConfigured ? 'Change' : 'Add'}
           </button>

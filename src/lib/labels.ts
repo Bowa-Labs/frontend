@@ -113,3 +113,6 @@ export const ATTENTION: Record<AttentionKind, { label: string; tone: Tone }> = {
   STUCK_IN_SETUP: { label: 'Stuck in setup', tone: 'warning' },
   OVER_PLAN: { label: 'Over plan', tone: 'danger' },
 };
+
+/** What a shop sells, as a short list to pick from. */
+export const SHOP_CATEGORIES = ['Fashion and clothing', 'Shoes and bags', 'Beauty and hair', 'Jewellery and accessories', 'Food and drinks', 'Electronics and phones', 'Home and living', 'Health and wellness', 'Kids and baby', 'Art and crafts', 'Other'] as const;

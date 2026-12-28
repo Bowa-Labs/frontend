@@ -26,6 +26,8 @@ export default function WelcomePage() {
   // isn't done yet, which is also how it resumes after a refresh or a login days later.
   const [chosenStep, setChosenStep] = useState<number | null>(null);
   const [opened, setOpened] = useState(false);
+  // Where the wizard opened (the first step not done yet). Kept once, so finishing a step doesn't make it jump ahead and skip the steps in between.
+  const [startStep, setStartStep] = useState<number | null>(null);
 
   // A shop that's already open has nothing to set up here. `opened` is set before the profile
   // refreshes, so finishing the wizard doesn't bounce the seller away from the success screen.
@@ -66,7 +68,12 @@ export default function WelcomePage() {
   }
 
   const progress = wizardProgress(state, profile, channels);
-  const step = opened ? STEP.open : (chosenStep ?? firstIncompleteStep(progress));
+  let initialStep = startStep;
+  if (initialStep === null) {
+    initialStep = firstIncompleteStep(progress);
+    setStartStep(initialStep);
+  }
+  const step = opened ? STEP.open : (chosenStep ?? initialStep);
   const goTo = (n: number) => setChosenStep(Math.max(STEP.item, Math.min(STEP.open, n)));
 
   return (
@@ -82,7 +89,7 @@ export default function WelcomePage() {
           refresh={refresh}
           onBack={() => goTo(STEP.details)}
           onNext={() => goTo(STEP.install)}
-          onLater={() => router.push('/catalog')}
+          onLater={() => goTo(STEP.install)}
         />
       )}
       {step === STEP.install && <InstallStep onBack={() => goTo(STEP.chat)} onNext={() => goTo(STEP.alerts)} />}

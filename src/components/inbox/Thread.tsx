@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ApiError, getConversationMessages, handBackConversation, sendSellerMessage, takeoverConversation } from '@/lib/apiClient';
 import { sellerMessage } from '@/lib/errorMessage';
-import { orderName } from '@/lib/orderLines';
 import { useFeed } from '@/components/shell/FeedProvider';
 import { useShop } from '@/components/shell/ShopProvider';
 import { ShopStatus } from '@/components/shell/ShopStatus';
@@ -30,7 +29,7 @@ const CHANNEL = { whatsapp: 'WhatsApp', telegram: 'Telegram' } as const;
  * caller on the conversation, so switching chats resets the draft.
  */
 export function Thread({ token, conversationId }: { token: string; conversationId: string }) {
-  const { orders, handoffs, conversationTick, refresh } = useFeed();
+  const { handoffs, conversationTick, refresh } = useFeed();
   const { profile, channels } = useShop();
   const confirm = useConfirm();
   const toast = useToast();
@@ -81,7 +80,6 @@ export function Thread({ token, conversationId }: { token: string; conversationI
 
   const youHaveIt = chat.mode === 'SELLER_TAKEOVER';
   const handoff = youHaveIt ? null : (handoffs.find((h) => h.conversationId === conversationId) ?? null);
-  const order = orders.find((o) => o.conversationId === conversationId && o.number != null) ?? null;
   const firstName = chat.buyer.name.split(' ')[0] || chat.buyer.name;
   const draft = typed ?? handoff?.suggestedReply ?? '';
 
@@ -137,12 +135,6 @@ export function Thread({ token, conversationId }: { token: string; conversationI
           <h2 className="truncate">{chat.buyer.name}</h2>
           <p className="truncate">
             {CHANNEL[chat.buyer.channel]}
-            {order && (
-              <>
-                {' · '}
-                <Link href={`/orders?order=${order._id}`}>{orderName(order)}</Link>
-              </>
-            )}
           </p>
         </div>
         {youHaveIt ? (

@@ -16,7 +16,7 @@ export function Wordmark({ size = 'md', href }: { size?: 'sm' | 'md' | 'lg'; hre
   const className = `wordmark wordmark--${size}`;
   if (href) {
     return (
-      <Link href={href} className={className} aria-label="Bowa orders">
+      <Link href={href} className={className} aria-label="Bowa home">
         {logo}
       </Link>
     );

@@ -5,12 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useOnboarding } from '@/lib/useOnboarding';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { sellerMessage } from '@/lib/errorMessage';
-import { CHANNEL_KIND } from '@/lib/labels';
 import { Page } from '@/components/shell/Page';
 import { useShop } from '@/components/shell/ShopProvider';
 import { PageSkeleton } from '@/components/ui/PageSkeleton';
 import { Alert } from '@/components/ui/Alert';
-import { CopyButton } from '@/components/ui/CopyButton';
+import { ShareLinks } from '@/components/ShareLinks';
 import { useToast } from '@/components/ui/ToastProvider';
 import { ProfileSection } from '@/components/onboarding/ProfileSection';
 import { PaymentsSection } from '@/components/shop/PaymentsSection';
@@ -37,18 +36,12 @@ const SECTIONS = [
 ] as const;
 
 /** Where buyers start a chat: one link per connected chat app. */
-function ShopLink({ channels }: { channels: ChannelSummary[] }) {
-  const links = channels.filter((c) => c.buyerLink != null);
+function ShopLink({ channels, shopName }: { channels: ChannelSummary[]; shopName: string }) {
+  const hasLinks = channels.some((c) => c.buyerLink != null);
   return (
     <div className="set-card set-card--form">
-      {links.length === 0 && <p className="text-muted">Your link will show up here once a chat app is connected.</p>}
-      {links.map((channel) => (
-        <div key={channel.routingId} className="set-link">
-          <input readOnly value={channel.buyerLink!} aria-label={`${CHANNEL_KIND[channel.kind]} link`} onFocus={(e) => e.target.select()} />
-          <CopyButton value={channel.buyerLink!} label="Copy link" className="btn btn--secondary" />
-        </div>
-      ))}
-      {links.length > 0 && <p className="field-hint">Put it in your Instagram bio, WhatsApp status or anywhere buyers find you.</p>}
+      <ShareLinks shopName={shopName} channels={channels} />
+      {hasLinks && <p className="field-hint">Put it in your Instagram bio, WhatsApp status or anywhere buyers find you.</p>}
     </div>
   );
 }
@@ -154,7 +147,7 @@ function SettingsContent() {
                   )}
                   {section === 'link' && (
                     <SettingsPanel title="Your shop link" subtitle="Share this so buyers can start a chat with Bowa.">
-                      <ShopLink channels={channels} />
+                      <ShopLink channels={channels} shopName={profile.shopName} />
                     </SettingsPanel>
                   )}
                   {section === 'account' && (

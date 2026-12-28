@@ -81,9 +81,7 @@ export default function AdminShopsPage() {
           </div>
 
           <div className="ad-card">
-            {rows.length === 0 ? (
-              <p className="ad-empty">No shops match &ldquo;{query}&rdquo;.</p>
-            ) : (
+            {(
               <table className="ad-table">
                 <thead>
                   <tr>
@@ -96,6 +94,14 @@ export default function AdminShopsPage() {
                   </tr>
                 </thead>
                 <tbody>
+                  {rows.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="ad-empty">
+                        <b>No shops match</b>
+                        Try another tab or clear the search.
+                      </td>
+                    </tr>
+                  )}
                   {rows.map((shop) => (
                     <tr key={shop.id} data-href={`/admin/shops/${shop.id}`} onClick={() => router.push(`/admin/shops/${shop.id}`)}>
                       <td>
