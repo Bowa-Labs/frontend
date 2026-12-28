@@ -1,215 +1,170 @@
 'use client';
 
-import Link from 'next/link';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Alert } from '@/components/ui/Alert';
 import { PageSkeleton } from '@/components/ui/PageSkeleton';
-import { Page } from '@/components/shell/Page';
-import { PageHeader } from '@/components/shell/PageHeader';
 import { useAdmin } from '@/components/admin/AdminProvider';
-import { percent, periodLabel, trialProgress, usd } from '@/lib/adminShops';
+import { ConnectWhatsAppPanel, PlanPanel } from '@/components/admin/AdminPanels';
+import { daysSince, plural, shortStamp, usd } from '@/lib/adminShops';
 import { adminMessage } from '@/lib/adminError';
+import { formatMoney } from '@/lib/format';
 import { ATTENTION, SETUP_STEP } from '@/lib/labels';
-import { timeAgo } from '@/lib/time';
-import type { AdminAttentionItem, AdminOverview } from '@/lib/types';
+import type { AdminAttentionItem } from '@/lib/types';
 
-const FUNNEL_LABEL: Record<AdminOverview['funnel'][number]['key'], string> = {
-  signedUp: 'Signed up',
-  profile: 'Profile done',
-  channel: 'Chat app connected',
-  catalog: 'Products added',
-  payout: 'Payout set',
-  activated: 'Live',
-};
+const STEP_AT = { profile: 'profile', channel: 'Chat app connected', owner: 'Owner linked', catalog: 'Products added', payout: 'Payout set', activated: 'Live' } as const;
 
-const ACTION: Record<AdminAttentionItem['kind'], string> = { WHATSAPP_REQUESTED: 'Connect', TRIAL_ENDING: 'Set plan', STUCK_IN_SETUP: 'Open', OVER_PLAN: 'Review' };
-
-function detail(item: AdminAttentionItem): string {
+/** One line saying what is wrong with a shop, for the list. */
+function detailOf(item: AdminAttentionItem): string {
+  const trial = item.trial;
   switch (item.kind) {
-    case 'WHATSAPP_REQUESTED':
-      return `Asked ${item.whatsappRequestedAt ? timeAgo(item.whatsappRequestedAt) : 'recently'} · no number connected`;
-    case 'TRIAL_ENDING':
-      return item.trial ? trialProgress(item.trial).text : 'Trial ending';
-    case 'STUCK_IN_SETUP': {
-      const days = Math.floor((Date.now() - new Date(item.createdAt).getTime()) / 86_400_000);
-      return `${days} days in setup${item.setup.firstOpen ? ` · next: ${SETUP_STEP[item.setup.firstOpen].toLowerCase()}` : ''}`;
+    case 'TRIAL_LIMIT_REACHED': {
+      if (trial && trial.orders.used >= trial.orders.limit) return `${trial.orders.used} of ${trial.orders.limit} orders used. The bot now hands buyers to the seller.`;
+      if (trial) return `${trial.chats.used} of ${trial.chats.limit} chats used. The bot now hands buyers to the seller.`;
+      return 'The trial limit is reached.';
     }
-    case 'OVER_PLAN':
-      return item.chatsIncluded !== null && item.chats > item.chatsIncluded ? `${item.chats} / ${item.chatsIncluded} chats this month` : `${item.orders} / ${item.ordersIncluded} orders this month`;
+    case 'OVER_PLAN': {
+      const chatsOver = item.chatsIncluded !== null && item.chats > item.chatsIncluded;
+      const used = chatsOver ? `${item.chats.toLocaleString()} of ${item.chatsIncluded?.toLocaleString()} chats` : `${item.orders.toLocaleString()} of ${item.ordersIncluded?.toLocaleString()} orders`;
+      return `${used}. ${formatMoney(item.overageMinor)} overage owed.`;
+    }
+    case 'WHATSAPP_REQUESTED':
+      return `Asked ${item.whatsappRequestedAt ? shortStamp(item.whatsappRequestedAt) : 'recently'}. No number connected.`;
+    case 'STUCK_IN_SETUP': {
+      const open = item.setup.firstOpen;
+      return `${plural(daysSince(item.createdAt), 'day')} at “${open ? (open === 'profile' ? SETUP_STEP.profile : STEP_AT[open]) : 'setup'}”.`;
+    }
+    case 'TRIAL_ENDING': {
+      if (!trial) return 'The trial is ending.';
+      const chatsNear = trial.chats.used >= Math.ceil(trial.chats.limit * 0.8);
+      const counter = chatsNear ? `${trial.chats.used} of ${trial.chats.limit} chats used` : `${trial.orders.used} of ${trial.orders.limit} orders used`;
+      return `${counter}. Ends in ${plural(trial.daysLeft, 'day')}.`;
+    }
   }
 }
 
-export default function AdminOverviewPage() {
-  const { overview, overviewError, refreshOverview } = useAdmin();
+const ACTION: Record<AdminAttentionItem['kind'], string> = {
+  TRIAL_LIMIT_REACHED: 'Set plan',
+  OVER_PLAN: 'Review plan',
+  WHATSAPP_REQUESTED: 'Connect WhatsApp',
+  STUCK_IN_SETUP: 'Open shop',
+  TRIAL_ENDING: 'Set plan',
+};
+
+function ageOf(item: AdminAttentionItem): string {
+  if (item.kind === 'OVER_PLAN') return 'this month';
+  const from = item.kind === 'WHATSAPP_REQUESTED' && item.whatsappRequestedAt ? item.whatsappRequestedAt : item.createdAt;
+  if (item.kind === 'TRIAL_ENDING' && item.trial) return plural(item.trial.daysLeft, 'day');
+  return plural(daysSince(from), 'day');
+}
+
+export default function NeedsYouPage() {
+  const router = useRouter();
+  const { token, overview, overviewError, refreshOverview } = useAdmin();
+  const [panel, setPanel] = useState<{ kind: 'plan' | 'wa'; item: AdminAttentionItem } | null>(null);
 
   if (!overview) {
-    return (
-      <Page width="wide">
-        {overviewError != null ? (
-          <Alert variant="danger" action={<button type="button" className="btn btn--secondary btn--sm" onClick={() => void refreshOverview()}>Try again</button>}>
-            {adminMessage(overviewError, 'Could not load the overview.')}
-          </Alert>
-        ) : (
-          <PageSkeleton />
-        )}
-      </Page>
+    return overviewError ? (
+      <div className="ad-page">
+        <Alert variant="danger" action={<button type="button" className="btn btn--secondary btn--sm" onClick={() => void refreshOverview()}>Try again</button>}>
+          {adminMessage(overviewError, 'Could not load this page.')}
+        </Alert>
+      </div>
+    ) : (
+      <div className="ad-page">
+        <PageSkeleton />
+      </div>
     );
   }
 
-  const { shops, totals, previous, attention, funnel, topShops, trials } = overview;
+  const { totals, previous } = overview;
+  const monthName = new Date(`${overview.period}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+  const lastMonth = new Date(`${previous.period}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
   const change = previous.orders > 0 ? Math.round(((totals.orders - previous.orders) / previous.orders) * 100) : null;
-  const top = funnel[0]?.count || 1;
+  const items = overview.attention;
+
+  function act(item: AdminAttentionItem) {
+    if (item.kind === 'WHATSAPP_REQUESTED') return setPanel({ kind: 'wa', item });
+    if (item.kind === 'STUCK_IN_SETUP') return router.push(`/admin/shops/${item.shopId}`);
+    setPanel({ kind: 'plan', item });
+  }
 
   return (
-    <Page width="wide">
-      <div className="stack">
-        <PageHeader title="Overview" subtitle={`${periodLabel(overview.period)} · everything the team needs to look at today.`} />
-
-        <dl className="stats stats--four">
-          <div className="stat">
-            <dt>Live shops</dt>
-            <dd>
-              {shops.live} <small>of {shops.total}</small>
-            </dd>
-            <p className="text-xs text-muted">
-              {shops.onboarding} setting up · {shops.suspended} suspended
-            </p>
-          </div>
-          <div className="stat">
-            <dt>Paid orders</dt>
-            <dd>{totals.orders.toLocaleString()}</dd>
-            <p className="text-xs text-muted">{change === null ? 'No orders last month' : `${change >= 0 ? '+' : ''}${change}% vs last month`}</p>
-          </div>
-          <div className="stat">
-            <dt>Buyer chats</dt>
-            <dd>{totals.chats.toLocaleString()}</dd>
-            <p className="text-xs text-muted">{totals.conversion === null ? 'No chats yet' : `${percent(totals.conversion)} became an order`}</p>
-          </div>
-          <div className="stat">
-            <dt>Model cost</dt>
-            <dd>{usd(totals.llmCostUsd)}</dd>
-            <p className="text-xs text-muted">
-              {totals.costPerChatUsd === null ? '—' : `${usd(totals.costPerChatUsd, 3)} per chat`}
-              {totals.costPerOrderUsd !== null && ` · ${usd(totals.costPerOrderUsd, 3)} per order`}
-            </p>
-          </div>
-        </dl>
-
-        <div className="admin-columns">
-          <div className="stack">
-            <section className="card stack" aria-labelledby="attention-title">
-              <div className="split">
-                <div className="cluster cluster--sm">
-                  <h2 id="attention-title">Needs attention</h2>
-                  <span className="badge badge--accent">{attention.length}</span>
-                </div>
-                <Link href="/admin/shops" className="btn btn--ghost btn--sm">
-                  All shops
-                </Link>
-              </div>
-              {attention.length === 0 ? (
-                <p className="text-secondary">Nothing needs the team right now.</p>
-              ) : (
-                <ul className="admin-rows">
-                  {attention.map((item) => (
-                    <li key={`${item.kind}-${item.shopId}`} className="admin-row">
-                      <div className="admin-row-main">
-                        <span className={`badge badge--${ATTENTION[item.kind].tone === 'danger' ? 'danger' : ATTENTION[item.kind].tone === 'warning' ? 'warning' : 'accent'}`}>{ATTENTION[item.kind].label}</span>
-                        <div>
-                          <strong>{item.shopName}</strong>
-                        </div>
-                        <div className="text-sm text-secondary">{detail(item)}</div>
-                      </div>
-                      <Link href={`/admin/shops/${item.shopId}`} className="btn btn--secondary btn--sm">
-                        {ACTION[item.kind]}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className="card stack" aria-labelledby="funnel-title">
-              <h2 id="funnel-title">Setup funnel</h2>
-              <ul className="admin-rows">
-                {funnel.map((step) => (
-                  <li key={step.key} className="admin-row">
-                    <span className="admin-funnel-label">{FUNNEL_LABEL[step.key]}</span>
-                    <span className="bar admin-funnel-bar" role="presentation">
-                      <i style={{ inlineSize: `${(step.count / top) * 100}%` }} />
-                    </span>
-                    <strong className="admin-funnel-count">{step.count}</strong>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-
-          <div className="stack">
-            <section className="card card--flush" aria-labelledby="busy-title">
-              <div className="split admin-card-head">
-                <h2 id="busy-title">Busiest this month</h2>
-                <Link href="/admin/usage" className="btn btn--ghost btn--sm">
-                  Full report
-                </Link>
-              </div>
-              <div className="scroll-x">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>Shop</th>
-                      <th className="num">Chats</th>
-                      <th className="num">Orders</th>
-                      <th className="num">Cost</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {topShops.map((row) => (
-                      <tr key={row.sellerId}>
-                        <td>
-                          <Link href={`/admin/shops/${row.sellerId}`} className="admin-shop-name">
-                            {row.shopName}
-                          </Link>
-                        </td>
-                        <td className="num">{row.chats}</td>
-                        <td className="num">{row.orders}</td>
-                        <td className="num">{usd(row.llmCostUsd)}</td>
-                      </tr>
-                    ))}
-                    {topShops.length === 0 && (
-                      <tr>
-                        <td colSpan={4} className="text-muted">
-                          No shops yet.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <section className="card stack" aria-labelledby="trials-title">
-              <div className="cluster cluster--sm">
-                <h2 id="trials-title">Trials in progress</h2>
-                <span className="badge badge--muted">{trials.count}</span>
-              </div>
-              {trials.shops.length === 0 ? (
-                <p className="text-secondary">No trial is running.</p>
-              ) : (
-                <ul className="admin-rows">
-                  {trials.shops.map((t) => (
-                    <li key={t.shopId} className="admin-row">
-                      <Link href={`/admin/shops/${t.shopId}`} className="admin-shop-name admin-row-main">
-                        {t.shopName}
-                      </Link>
-                      <span className="text-sm text-secondary">{trialProgress(t.trial).text}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
+    <div className="ad-page">
+      <header className="ad-head">
+        <div>
+          <h1 className="ad-title">Needs you</h1>
+          <p className="ad-sub">{items.length === 0 ? 'Nothing needs you right now.' : `${plural(items.length, 'shop')}, most urgent first.`}</p>
         </div>
-      </div>
-    </Page>
+      </header>
+
+      <section className="ad-card ad-stats" aria-label="This month">
+        <div className="ad-stat">
+          <p className="ad-stat-label">Recurring revenue</p>
+          <p className="ad-stat-value">{formatMoney(totals.recurringMinor).replace('GH₵ ', 'GH₵')}</p>
+          <p className="ad-stat-note">{plural(overview.shops.paying, 'paying shop')}</p>
+        </div>
+        <div className="ad-stat">
+          <p className="ad-stat-label">Orders in {monthName}</p>
+          <p className="ad-stat-value">{totals.orders.toLocaleString()}</p>
+          <p className="ad-stat-note">{change === null ? `None in ${lastMonth}` : `${change >= 0 ? '+' : ''}${change}% on ${lastMonth}`}</p>
+        </div>
+        <div className="ad-stat">
+          <p className="ad-stat-label">Model cost</p>
+          <p className="ad-stat-value">{usd(totals.llmCostUsd)}</p>
+          <p className="ad-stat-note">{totals.costPerOrderUsd === null ? 'No orders yet' : `${usd(totals.costPerOrderUsd, 3)} per order`}</p>
+        </div>
+      </section>
+
+      {items.length > 0 && (
+        <section className="ad-card" aria-label="Shops that need you">
+          {items.map((item) => {
+            const tone = ATTENTION[item.kind].tone;
+            return (
+              <div key={`${item.shopId}-${item.kind}`} className="ad-row">
+                <div className="ad-row-main">
+                  <p className="ad-row-title">{item.shopName}</p>
+                  <p className={tone === 'danger' ? 'ad-reason--danger' : 'ad-reason--warning'}>{ATTENTION[item.kind].label}</p>
+                  <p className="ad-row-note">{detailOf(item)}</p>
+                </div>
+                <div className="ad-row-side">
+                  <span>{ageOf(item)}</span>
+                  <button type="button" className="ad-btn" onClick={() => act(item)}>
+                    {ACTION[item.kind]}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      )}
+
+      {panel?.kind === 'plan' && (
+        <PlanPanel
+          token={token}
+          shopId={panel.item.shopId}
+          shopName={panel.item.shopName}
+          current={panel.item.plan}
+          onClose={() => setPanel(null)}
+          onDone={() => {
+            setPanel(null);
+            void refreshOverview();
+          }}
+        />
+      )}
+      {panel?.kind === 'wa' && (
+        <ConnectWhatsAppPanel
+          token={token}
+          shopId={panel.item.shopId}
+          shopName={panel.item.shopName}
+          requestedAt={panel.item.whatsappRequestedAt}
+          onClose={() => setPanel(null)}
+          onDone={() => {
+            setPanel(null);
+            void refreshOverview();
+          }}
+        />
+      )}
+    </div>
   );
 }

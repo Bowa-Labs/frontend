@@ -3,14 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { Wordmark } from '@/components/ui/Wordmark';
 import { NavIcon } from '@/components/shell/navItems';
 import { OfflineBanner } from '@/components/shell/OfflineBanner';
 import { useAdmin } from './AdminProvider';
 import { AdminSidebar } from './AdminSidebar';
 import { ADMIN_NAV, isAdminNavActive } from './adminNav';
 
-/** The team's signed-in frame, the same shape as the seller's AppShell: sidebar (desktop) or tab bar (phone), a top bar, the page. */
+/** The team's signed-in frame: the sidebar console on desktop, a tab bar on a phone, and the page. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { overview, signOut } = useAdmin();
@@ -22,17 +21,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </a>
       <AdminSidebar />
       <div className="app-main">
-        <header className="topbar">
-          <span className="topbar-brand">
-            <Wordmark size="sm" href="/admin" />
-          </span>
-          <div className="topbar-actions">
-            <span className="badge badge--warning">Team only</span>
-            <button type="button" className="btn btn--secondary topbar-btn admin-signout" onClick={signOut}>
-              Sign out
-            </button>
-          </div>
-        </header>
         <OfflineBanner />
         <main id="main">{children}</main>
       </div>
@@ -40,14 +28,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {ADMIN_NAV.map((item) => (
           <Link key={item.key} href={item.href} className="tabbar-item" aria-current={isAdminNavActive(pathname, item.href) ? 'page' : undefined}>
             <NavIcon path={item.icon} />
-            <span>{item.key === 'usage' ? 'Usage' : item.label}</span>
-            {item.key === 'shops' && overview && overview.queue.total > 0 && (
-              <span className="tabbar-badge" aria-label={`${overview.queue.total} need attention`}>
+            <span>{item.label}</span>
+            {item.key === 'needs' && overview && overview.queue.total > 0 && (
+              <span className="tabbar-badge" aria-label={`${overview.queue.total} need you`}>
                 {overview.queue.total}
               </span>
             )}
           </Link>
         ))}
+        <button type="button" className="tabbar-item" onClick={signOut}>
+          <span>Sign out</span>
+        </button>
       </nav>
     </div>
   );

@@ -247,8 +247,8 @@ export function getAdminOverview(adminToken: string, period?: string): Promise<A
 }
 
 /** A 30-minute read-only session for looking at a shop as its owner would. */
-export function adminViewAsShop(adminToken: string, sellerId: string): Promise<{ sessionToken: string; expiresAt: string }> {
-  return request(adminToken, `/admin/sellers/${encodeURIComponent(sellerId)}/view-as`, { method: 'POST' });
+export function adminViewAsShop(adminToken: string, sellerId: string, reason?: string): Promise<{ sessionToken: string; expiresAt: string }> {
+  return request(adminToken, `/admin/sellers/${encodeURIComponent(sellerId)}/view-as`, { method: 'POST', body: JSON.stringify({ reason }) });
 }
 
 export function getAdminShop(adminToken: string, sellerId: string): Promise<AdminShopDetail> {
@@ -263,14 +263,14 @@ export function getAdminUsage(adminToken: string, period?: string): Promise<Admi
 export function setAdminShopStatus(
   adminToken: string,
   sellerId: string,
-  input: { status: 'SUSPENDED'; reason: SuspensionReason; note?: string; notifySeller?: boolean } | { status: 'LIVE'; notifySeller?: boolean },
+  input: { status: 'SUSPENDED'; reason: SuspensionReason; note?: string; notifySeller?: boolean } | { status: 'LIVE'; reason?: string; notifySeller?: boolean },
 ): Promise<{ sellerId: string; status: SellerStatus }> {
   return request(adminToken, `/admin/sellers/${encodeURIComponent(sellerId)}/status`, { method: 'PATCH', body: JSON.stringify(input) });
 }
 
 // Puts a shop on a plan, or back on the free trial with null.
-export function setAdminShopPlan(adminToken: string, sellerId: string, tier: PlanTier | null): Promise<{ sellerId: string; plan: PlanTier | null }> {
-  return request(adminToken, `/admin/sellers/${encodeURIComponent(sellerId)}/plan`, { method: 'PATCH', body: JSON.stringify({ tier }) });
+export function setAdminShopPlan(adminToken: string, sellerId: string, tier: PlanTier | null, reason?: string): Promise<{ sellerId: string; plan: PlanTier | null }> {
+  return request(adminToken, `/admin/sellers/${encodeURIComponent(sellerId)}/plan`, { method: 'PATCH', body: JSON.stringify({ tier, reason }) });
 }
 
 // A fresh 30-minute link for the seller to link their own phone to an unlinked chat app.
@@ -292,7 +292,7 @@ export function getMe(token: string): Promise<SellerProfile> {
 
 export function updateProfile(
   token: string,
-  patch: { shopName?: string; shopDescription?: string; email?: string; currentPassword?: string },
+  patch: { shopName?: string; shopDescription?: string; phone?: string; location?: string; category?: string; email?: string; currentPassword?: string },
 ): Promise<{ id: string; shopName: string; email: string | null; emailVerified: boolean; shopDescription: string }> {
   return request(token, '/me', { method: 'PATCH', body: JSON.stringify(patch) });
 }

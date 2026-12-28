@@ -23,7 +23,9 @@
   --color-surface: #ffffff;
   --color-surface-sunken: #f4f4f5;
   --color-surface-hover: #f4f4f5;
-  --color-surface-faint: #fafafa;
+  /* Soft borderless form fields and setting rows. */
+  --color-field: #f1f1f3;
+  --color-field-hover: #ebebee;
   --color-overlay: rgb(24 24 27 / 0.45);
 
   /* text hierarchy — muted is #71717a to match the design: 4.83:1 on white, ~4.47:1 on the canvas
@@ -211,7 +213,8 @@
     --color-surface: #1a1a1e;
     --color-surface-sunken: #141417;
     --color-surface-hover: #202024;
-    --color-surface-faint: #141417;
+    --color-field: #26262b;
+    --color-field-hover: #2d2d33;
     --color-overlay: rgb(0 0 0 / 0.65);
 
     --color-text: #fafafa;
@@ -295,7 +298,8 @@
   --color-surface: #1a1a1e;
   --color-surface-sunken: #141417;
   --color-surface-hover: #202024;
-  --color-surface-faint: #141417;
+  --color-field: #26262b;
+  --color-field-hover: #2d2d33;
   --color-overlay: rgb(0 0 0 / 0.65);
 
   --color-text: #fafafa;

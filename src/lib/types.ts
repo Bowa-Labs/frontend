@@ -38,6 +38,8 @@ export interface FeedOrder {
   /** The shop's own order number; null until the order is placed. */
   number: number | null;
   conversationId: string;
+  /** The chat app the order came in on. Absent on orders pushed live or returned by an action. */
+  channel?: 'telegram' | 'whatsapp' | null;
   buyer: {
     waId: string;
     phone: string;
@@ -98,6 +100,9 @@ export interface SellerProfile {
   /** False until the owner clicks the link we emailed. Nothing is blocked while it is false: the app only shows a reminder. */
   emailVerified: boolean;
   shopDescription: string;
+  phone: string;
+  location: string;
+  category: string;
   whatsappRequestedAt: string | null;
   status: SellerStatus;
   active: boolean;
@@ -146,7 +151,7 @@ export interface Bank {
 export type SetupStepKey = 'profile' | 'channel' | 'owner' | 'catalog' | 'payout' | 'activated';
 export type SuspensionReason = 'UNPAID_INVOICE' | 'POLICY_VIOLATION' | 'SELLER_REQUEST' | 'OTHER';
 export type PlanTier = 'starter' | 'growth' | 'pro' | 'scale';
-export type AttentionKind = 'WHATSAPP_REQUESTED' | 'TRIAL_ENDING' | 'STUCK_IN_SETUP' | 'OVER_PLAN';
+export type AttentionKind = 'TRIAL_LIMIT_REACHED' | 'OVER_PLAN' | 'WHATSAPP_REQUESTED' | 'TRIAL_ENDING' | 'STUCK_IN_SETUP';
 
 export interface TrialCounter {
   used: number;
@@ -190,6 +195,8 @@ export interface AdminShopDetail {
   trial: (UsageTrial & { orders: TrialCounter; chats: TrialCounter }) | null;
   usage: UsageSummary;
   lastBuyerChatAt: string | null;
+  /** What the team did on this shop, newest first, as plain sentences. */
+  history: Array<{ at: string; text: string }>;
 }
 
 export interface AdminUsageRow {
@@ -207,12 +214,14 @@ export interface AdminUsageRow {
   costPerChatUsd: number | null;
   costPerOrderUsd: number | null;
   overageMinor: number;
+  recurringMinor: number;
 }
 
 export interface AdminUsageReport {
   period: string;
   sellers: AdminUsageRow[];
-  totals: { orders: number; chats: number; conversion: number | null; llmCostUsd: number; llmCalls: number; costPerChatUsd: number | null; costPerOrderUsd: number | null };
+  totals: { orders: number; chats: number; conversion: number | null; llmCostUsd: number; llmCalls: number; costPerChatUsd: number | null; costPerOrderUsd: number | null; recurringMinor: number; overageMinor: number };
+  daily: Array<{ date: string; orders: number }>;
 }
 
 export interface AdminAttentionItem {
@@ -227,11 +236,13 @@ export interface AdminAttentionItem {
   orders: number;
   chatsIncluded: number | null;
   ordersIncluded: number | null;
+  overageMinor: number;
+  plan: PlanTier | null;
 }
 
 export interface AdminOverview {
   period: string;
-  shops: { total: number; live: number; onboarding: number; suspended: number };
+  shops: { total: number; live: number; onboarding: number; suspended: number; paying: number };
   totals: AdminUsageReport['totals'];
   previous: { period: string; orders: number; chats: number };
   attention: AdminAttentionItem[];

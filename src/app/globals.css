@@ -4,4 +4,5 @@
 @import './styles/base.css' layer(base);
 @import './styles/layout.css' layer(layout);
 @import './styles/components.css' layer(components);
+@import './styles/admin.css' layer(components);
 @import './styles/utilities.css' layer(utilities);

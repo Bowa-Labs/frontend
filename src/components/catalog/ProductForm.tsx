@@ -299,7 +299,13 @@ export function ProductForm({
                 // eslint-disable-next-line @next/next/no-img-element -- local preview or seller-uploaded R2 URL
                 <img src={photo} alt="" />
               ) : (
-                <span>{photoBusy ? 'Preparing…' : 'Drop a photo here'}</span>
+                <span className="product-form-camera">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 8.5A1.5 1.5 0 0 1 5.500 7H8l1.200-2h5.600L16 7h2.500A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500z" />
+                    <circle cx="12" cy="13" r="3.500" />
+                  </svg>
+                  {photoBusy ? 'Preparing…' : item ? 'Photo' : 'Add photo'}
+                </span>
               )}
               <input type="file" accept={ACCEPT_ATTR} aria-label={photo ? 'Replace photo' : 'Choose a photo'} onChange={(e) => pick(e.target.files?.[0])} />
             </label>
@@ -392,7 +398,6 @@ export function ProductForm({
             <label className="product-field">
               What Bowa tells buyers
               <textarea rows={3} placeholder="Material, colour, how long delivery takes. Bowa uses this to answer buyers." value={description} maxLength={MAX_ITEM_DESCRIPTION} onChange={(e) => setDescription(e.target.value)} />
-              <span className="product-form-note">{description.length}/{MAX_ITEM_DESCRIPTION}</span>
             </label>
 
             <div className="product-visible">

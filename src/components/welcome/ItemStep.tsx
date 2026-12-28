@@ -31,7 +31,7 @@ export function ItemStep({ token, itemDone, refresh, onNext }: { token: string; 
 
   return (
     <div className="step step--card">
-      <StepHeading title="Add your first product">Start with a photo. Bowa sells what&apos;s in your list, and matches buyers&apos; screenshots to your photos.</StepHeading>
+      <StepHeading title="Add your first product">Start with a photo. Bowa uses it to match buyers&apos; screenshots.</StepHeading>
       <NewItemForm
         token={token}
         submitLabel="Save and continue"

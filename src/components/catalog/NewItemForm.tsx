@@ -188,7 +188,7 @@ export function NewItemForm({
                     <circle cx="12" cy="13" r="3.5" />
                   </svg>
                 </span>
-                <span className="photo-drop-title">{preparingPhoto ? 'Preparing…' : 'Take a photo or choose one'}</span>
+                <span className="photo-drop-title">{preparingPhoto ? 'Preparing…' : 'Add photo'}</span>
                 <span className="photo-drop-hint">Clear, well-lit, one product. JPG, PNG or WebP, under 8 MB.</span>
               </>
             )}
@@ -226,12 +226,12 @@ export function NewItemForm({
               ref={descriptionRef}
               className="textarea"
               rows={3}
-              placeholder="Include the colour and what kind of thing it is"
+              placeholder="Colour and kind of thing, like “black leather bag”"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
             <p className="field-hint">
-              That&apos;s how photo matching finds it. {description.trim().length} / {MIN_ITEM_DESCRIPTION} characters
+              At least {MIN_ITEM_DESCRIPTION} characters. This is how photo matching finds it. {description.trim().length} / {MIN_ITEM_DESCRIPTION}
             </p>
           </div>
         </div>
@@ -240,7 +240,7 @@ export function NewItemForm({
       <div className="stack stack--sm" ref={variantsRef}>
         <div>
           <p className="field-label">Sizes and colours</p>
-          <p className="field-hint">Add one row for each colour and size you have. For one item with two colours on it (like a black and white shoe), tick Two-tone and write "Black and white".</p>
+          <p className="field-hint">One row for each colour and size you have, with how many.</p>
         </div>
         <div className="stack stack--sm">
           {variantRows.map((row, index) => (
