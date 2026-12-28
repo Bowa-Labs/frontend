@@ -2,26 +2,49 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Wordmark } from '@/components/ui/Wordmark';
-import { ATTENTION } from '@/lib/labels';
+import { useEffect, useRef, useState } from 'react';
 import { NavIcon } from '@/components/shell/navItems';
-import type { AttentionKind } from '@/lib/types';
 import { useAdmin } from './AdminProvider';
 import { ADMIN_NAV, isAdminNavActive } from './adminNav';
 
-// The queues that get their own row under "Needs you"; "Over plan" shows only on the Overview page.
-const QUEUES: AttentionKind[] = ['WHATSAPP_REQUESTED', 'TRIAL_ENDING', 'STUCK_IN_SETUP'];
+/** "omar@bowa.africa" is shown as "Omar": the sign-in has no separate display name. */
+export function adminName(email: string | null): string {
+  const local = (email ?? 'admin').split('@')[0] ?? 'admin';
+  return local.charAt(0).toUpperCase() + local.slice(1);
+}
 
 /** The desktop left rail. Phones get the tab bar instead (shown/hidden in layout.css). */
 export function AdminSidebar() {
   const pathname = usePathname();
-  const { overview, signOut } = useAdmin();
-  const queue = overview?.queue;
+  const { overview, email, signOut } = useAdmin();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const name = adminName(email);
+  const needs = overview?.queue.total ?? 0;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <Wordmark size="sm" href="/admin" />
+        <span className="ad-brand">
+          <img src="/bowa-mark.png" alt="" width={24} height={24} />
+          <strong>Bowa</strong>
+        </span>
       </div>
 
       <nav className="sidebar-nav" aria-label="Main">
@@ -29,37 +52,37 @@ export function AdminSidebar() {
           <Link key={item.key} href={item.href} className="navlink" aria-current={isAdminNavActive(pathname, item.href) ? 'page' : undefined}>
             <NavIcon path={item.icon} />
             <span>{item.label}</span>
-            {item.key === 'shops' && queue && queue.total > 0 && (
-              <span className="navlink-badge" aria-label={`${queue.total} need attention`}>
-                {queue.total}
+            {item.key === 'needs' && needs > 0 && (
+              <span className="navlink-badge badge badge--accent" aria-label={`${needs} need you`}>
+                {needs}
               </span>
             )}
           </Link>
         ))}
       </nav>
 
-      <div className="sidebar-section">
-        <p className="sidebar-section-title">Needs you</p>
-        {QUEUES.map((kind) => (
-          <Link key={kind} href={`/admin/shops?needs=${kind}`} className={`status-row${queue?.[kind] ? '' : ' status-row--off'}`}>
-            <span className={`status-dot${queue?.[kind] ? '' : ' status-dot--off'}`} aria-hidden="true" />
-            <span>{ATTENTION[kind].label}</span>
-            <span className="status-row-note">{queue?.[kind] ?? 0}</span>
-          </Link>
-        ))}
-      </div>
-
-      <div className="sidebar-shop">
-        <span className="avatar" aria-hidden="true">
-          A
-        </span>
-        <div className="sidebar-shop-text">
-          <p className="truncate sidebar-shop-name">Admin</p>
-          <p className="text-xs text-muted">Team only</p>
-        </div>
-        <button type="button" className="btn btn--ghost btn--icon sidebar-signout" aria-label="Sign out" title="Sign out" onClick={signOut}>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h3M16 8l4 4-4 4M20 12H10" />
+      <div className="ad-account" ref={ref}>
+        {open && (
+          <div className="ad-menu" role="menu">
+            <p className="ad-menu-email">{email ?? 'Signed in'}</p>
+            <button type="button" role="menuitem" className="ad-menu-item" onClick={() => setOpen(false)}>
+              Account settings
+            </button>
+            <button type="button" role="menuitem" className="ad-menu-item" onClick={signOut}>
+              Sign out
+            </button>
+          </div>
+        )}
+        <button type="button" className="ad-account-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <span className="avatar avatar--soft" aria-hidden="true">
+            {name.charAt(0)}
+          </span>
+          <span className="ad-account-text">
+            <span className="ad-account-name">{name}</span>
+            <span className="text-xs text-muted">Admin</span>
+          </span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 15l6-6 6 6" />
           </svg>
         </button>
       </div>

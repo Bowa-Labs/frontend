@@ -1,8 +1,11 @@
 'use client';
 
+import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { WIZARD_STEPS } from '@/lib/welcome';
+
+const StepIndexContext = createContext(0);
 
 function CheckIcon() {
   return (
@@ -63,15 +66,21 @@ export function WizardShell({ stepIndex, shopName, onSignOut, children }: { step
             Step {stepIndex + 1} of {total} · {WIZARD_STEPS[stepIndex]?.title}
           </p>
         </header>
-        <main className="wizard-main">{children}</main>
+        <main className="wizard-main">
+          <StepIndexContext.Provider value={stepIndex}>{children}</StepIndexContext.Provider>
+        </main>
       </div>
     </div>
   );
 }
 
 export function StepHeading({ title, children }: { title: string; children?: ReactNode }) {
+  const stepIndex = useContext(StepIndexContext);
   return (
     <div className="stack stack--xs">
+      <p className="step-eyebrow">
+        Step {stepIndex + 1} of {WIZARD_STEPS.length}
+      </p>
       <h1>{title}</h1>
       {children && <p className="step-lead">{children}</p>}
     </div>

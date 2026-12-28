@@ -94,7 +94,8 @@ function OrdersContent() {
 
   // The sidebar's "to send" badge counts orders, so it has to hear about a change made here.
   function handlePatched(order: FeedOrder) {
-    patchOrder(order);
+    // Actions answer without the chat app; keep what the open order already knew.
+    patchOrder(open && open._id === order._id ? { ...open, ...order } : order);
     void refreshShop();
   }
 

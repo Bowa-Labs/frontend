@@ -11,11 +11,10 @@ export const WIZARD_STEPS = [
   { id: 'install', title: 'Install the app' },
   { id: 'alerts', title: 'Get alerts' },
   { id: 'payout', title: 'Payment details' },
-  { id: 'test', title: 'Share your shop' },
   { id: 'open', title: 'Open your shop' },
 ] as const;
 
-export const STEP = { item: 0, details: 1, chat: 2, install: 3, alerts: 4, payout: 5, test: 6, open: 7 } as const;
+export const STEP = { item: 0, details: 1, chat: 2, install: 3, alerts: 4, payout: 5, open: 6 } as const;
 
 export interface WizardProgress {
   item: boolean;
@@ -39,13 +38,13 @@ export function wizardProgress(state: OnboardingState, profile: SellerProfile, c
   };
 }
 
-/** The step to open on: the first of item/details/chat/payout not done yet (alerts is optional, never resumed to), else the test step. */
+/** The step to open on: the first of item/details/chat/payout not done yet (alerts is optional, never resumed to), else the last step, where the shop opens. */
 export function firstIncompleteStep(done: WizardProgress): number {
   if (!done.item) return STEP.item;
   if (!done.details) return STEP.details;
   if (!done.chat) return STEP.chat;
   if (!done.payout) return STEP.payout;
-  return STEP.test;
+  return STEP.open;
 }
 
 /** Which wizard step fixes a backend activation blocker (they are matched by their opening words, as in lib/checklist.ts). */

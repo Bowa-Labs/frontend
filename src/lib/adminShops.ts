@@ -28,7 +28,17 @@ export function attentionByShop(items: Array<{ shopId: string; kind: AttentionKi
 }
 
 export const isAttentionKind = (value: string | null): value is AttentionKind =>
-  value === 'WHATSAPP_REQUESTED' || value === 'TRIAL_ENDING' || value === 'STUCK_IN_SETUP' || value === 'OVER_PLAN';
+  value === 'TRIAL_LIMIT_REACHED' || value === 'WHATSAPP_REQUESTED' || value === 'TRIAL_ENDING' || value === 'STUCK_IN_SETUP' || value === 'OVER_PLAN';
+
+/** "26 Dec, 02:34" */
+export const shortStamp = (iso: string): string =>
+  `${new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}, ${new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' })}`;
+/** "26 Dec" */
+export const shortDay = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+/** "9 Oct 2026" */
+export const fullDay = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const daysSince = (iso: string, now: number = Date.now()): number => Math.max(0, Math.floor((now - new Date(iso).getTime()) / 86_400_000));
+export const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 
 /** Model cost is logged in US dollars. */
 export const usd = (amount: number, digits = 2): string => `$${amount.toFixed(digits)}`;

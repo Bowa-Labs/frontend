@@ -53,7 +53,7 @@ export function AccountSection({
             Sign out
           </button>
         </SettingsRow>
-        <SettingsRow title="Delete shop" note="Your shop stops answering buyers and you can't sign in again">
+        <SettingsRow title="Delete shop" note="Removes your shop, products and chats for good">
           <DeleteAccount token={token} onDeleted={onDeleted} />
         </SettingsRow>
       </div>
