@@ -33,7 +33,7 @@ export function AdminPanel({
         <header className="ad-panel-head">
           <div>
             <h2>{title}</h2>
-            {intro && <p className="ad-sub">{intro}</p>}
+            {intro && <div className="ad-sub">{intro}</div>}
           </div>
           <button type="button" className="btn btn--ghost btn--icon" onClick={onClose} aria-label="Close">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -41,9 +41,11 @@ export function AdminPanel({
             </svg>
           </button>
         </header>
-        <div className="ad-panel-body">{children}</div>
+        <div className="ad-panel-body">
+          {children}
+          <p className="ad-panel-note ad-panel-note--end">Saved to the audit log with your name.</p>
+        </div>
         <footer className="ad-panel-foot">
-          <p className="ad-panel-note">Saved to the audit log with your name.</p>
           <div className="ad-panel-actions">{actions}</div>
         </footer>
       </aside>
@@ -51,15 +53,20 @@ export function AdminPanel({
   );
 }
 
-/** A row of reasons to pick from; the choice is stored on the audit entry. */
-export function ReasonChips({ options, value, onChange }: { options: string[]; value: string; onChange: (value: string) => void }) {
+/** The reason picker: a plain select with the first reason already chosen, stored on the audit entry. */
+export function ReasonSelect({ options, value, onChange, id = 'ad-reason' }: { options: string[]; value: string; onChange: (value: string) => void; id?: string }) {
   return (
-    <div className="ad-chips" role="radiogroup" aria-label="Reason">
-      {options.map((option) => (
-        <button key={option} type="button" role="radio" aria-checked={value === option} className="ad-chip" onClick={() => onChange(option)}>
-          {option}
-        </button>
-      ))}
-    </div>
+    <>
+      <label className="ad-label" htmlFor={id}>
+        Reason
+      </label>
+      <select id={id} className="select ad-select" value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </>
   );
 }

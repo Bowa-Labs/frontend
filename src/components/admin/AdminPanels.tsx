@@ -7,7 +7,7 @@ import { adminMessage } from '@/lib/adminError';
 import { formatMoney } from '@/lib/format';
 import { PLAN_DETAILS, PLAN_NAME, SUSPENSION_REASON } from '@/lib/labels';
 import type { PlanTier, SuspensionReason } from '@/lib/types';
-import { AdminPanel, ReasonChips } from './AdminPanel';
+import { AdminPanel, ReasonSelect } from './AdminPanel';
 
 interface PanelProps {
   token: string;
@@ -18,6 +18,13 @@ interface PanelProps {
 }
 
 const TIERS = Object.keys(PLAN_NAME) as PlanTier[];
+
+const SUSPEND_MESSAGE: Record<SuspensionReason, string> = {
+  UNPAID_INVOICE: 'Your Bowa shop is paused because a payment didn’t go through. Reply here and we’ll sort it out.',
+  POLICY_VIOLATION: 'Your Bowa shop is paused because it broke our rules. Reply here and we’ll explain.',
+  SELLER_REQUEST: 'Your Bowa shop is paused as you asked. Reply here whenever you want it back on.',
+  OTHER: 'Your Bowa shop is paused. Reply here and we’ll explain.',
+};
 
 function useAction() {
   const [busy, setBusy] = useState(false);
@@ -41,7 +48,7 @@ function useAction() {
 /** Puts a shop on a plan, or back on the free trial. */
 export function PlanPanel({ token, shopId, shopName, current, onClose, onDone }: PanelProps & { current: PlanTier | null }) {
   const [choice, setChoice] = useState<PlanTier | null>(current);
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState('Seller asked');
   const { busy, error, run } = useAction();
 
   return (
@@ -89,16 +96,15 @@ export function PlanPanel({ token, shopId, shopName, current, onClose, onDone }:
         ))}
       </div>
       <p className="ad-panel-note">Takes effect now. This month&rsquo;s usage carries over.</p>
-      <span className="ad-label">Reason</span>
-      <ReasonChips options={['Seller asked', 'Trial ended', 'Usage grew', 'Correction']} value={reason} onChange={setReason} />
+      <ReasonSelect options={['Seller asked', 'Trial ended', 'Usage grew', 'Correction']} value={reason} onChange={setReason} />
     </AdminPanel>
   );
 }
 
 /** Pauses a shop. A reason is required, and the message to the seller is optional. */
 export function SuspendPanel({ token, shopId, shopName, onClose, onDone }: PanelProps) {
-  const [reason, setReason] = useState<SuspensionReason | ''>('');
-  const [message, setMessage] = useState('');
+  const [reason, setReason] = useState<SuspensionReason>('UNPAID_INVOICE');
+  const [message, setMessage] = useState(SUSPEND_MESSAGE.UNPAID_INVOICE);
   const { busy, error, run } = useAction();
   const keys = Object.keys(SUSPENSION_REASON) as SuspensionReason[];
 
@@ -107,9 +113,8 @@ export function SuspendPanel({ token, shopId, shopName, onClose, onDone }: Panel
       title="Suspend shop"
       intro={
         <>
-          {shopName}
-          <br />
-          The bot stops replying and buyers are told the shop is unavailable. The seller can still sign in to see their data.
+          <p>{shopName}</p>
+          <p className="ad-warn">The bot stops replying and buyers are told the shop is unavailable. The seller can still sign in to see their data.</p>
         </>
       }
       onClose={onClose}
@@ -121,9 +126,8 @@ export function SuspendPanel({ token, shopId, shopName, onClose, onDone }: Panel
           <button
             type="button"
             className="ad-btn ad-btn--danger"
-            disabled={busy || !reason}
+            disabled={busy}
             onClick={async () => {
-              if (!reason) return;
               const note = message.trim() || undefined;
               if (await run(() => setAdminShopStatus(token, shopId, { status: 'SUSPENDED', reason, note, notifySeller: Boolean(note) }))) onDone();
             }}
@@ -134,25 +138,36 @@ export function SuspendPanel({ token, shopId, shopName, onClose, onDone }: Panel
       }
     >
       {error && <Alert variant="danger">{error}</Alert>}
-      <span className="ad-label">Reason</span>
-      <div className="ad-chips" role="radiogroup" aria-label="Reason">
+      <label className="ad-label" htmlFor="ad-suspend-reason">
+        Reason
+      </label>
+      <select
+        id="ad-suspend-reason"
+        className="select ad-select"
+        value={reason}
+        onChange={(e) => {
+          const next = e.target.value as SuspensionReason;
+          setReason(next);
+          setMessage(SUSPEND_MESSAGE[next]);
+        }}
+      >
         {keys.map((key) => (
-          <button key={key} type="button" role="radio" aria-checked={reason === key} className="ad-chip" onClick={() => setReason(key)}>
+          <option key={key} value={key}>
             {SUSPENSION_REASON[key]}
-          </button>
+          </option>
         ))}
-      </div>
+      </select>
       <label className="ad-label" htmlFor="ad-suspend-message">
         Message to the seller
       </label>
-      <textarea id="ad-suspend-message" className="textarea" rows={4} placeholder="Optional. Sent to the seller in their own chat." value={message} onChange={(e) => setMessage(e.target.value)} />
+      <textarea id="ad-suspend-message" className="textarea" rows={4} value={message} onChange={(e) => setMessage(e.target.value)} />
     </AdminPanel>
   );
 }
 
 /** Brings a paused shop back. */
 export function ReinstatePanel({ token, shopId, shopName, onClose, onDone }: PanelProps) {
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState('Payment received');
   const { busy, error, run } = useAction();
 
   return (
@@ -160,9 +175,8 @@ export function ReinstatePanel({ token, shopId, shopName, onClose, onDone }: Pan
       title="Reinstate shop"
       intro={
         <>
-          {shopName}
-          <br />
-          The bot starts replying again right away. Buyers who wrote while it was off will not get automatic replies. The seller is told in their own chat.
+          <p>{shopName}</p>
+          <p>The bot starts replying again right away. Buyers who wrote while it was off will not get automatic replies. The seller is told in their own chat.</p>
         </>
       }
       onClose={onClose}
@@ -185,15 +199,14 @@ export function ReinstatePanel({ token, shopId, shopName, onClose, onDone }: Pan
       }
     >
       {error && <Alert variant="danger">{error}</Alert>}
-      <span className="ad-label">Reason</span>
-      <ReasonChips options={['Payment received', 'Suspended by mistake', 'Issue resolved']} value={reason} onChange={setReason} />
+      <ReasonSelect options={['Payment received', 'Suspended by mistake', 'Issue resolved']} value={reason} onChange={setReason} />
     </AdminPanel>
   );
 }
 
 /** Signs this browser in as the seller for 30 minutes. */
 export function ViewAsPanel({ token, shopId, shopName, onClose, onOpened }: Omit<PanelProps, 'onDone'> & { onOpened: (sessionToken: string) => void }) {
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState('Seller asked for help');
   const { busy, error, run } = useAction();
 
   return (
@@ -201,9 +214,8 @@ export function ViewAsPanel({ token, shopId, shopName, onClose, onOpened }: Omit
       title="View as shop"
       intro={
         <>
-          {shopName}
-          <br />
-          You will be signed in as the seller for 30 minutes, with full access. Sign out of the shop to come back. Everything you do is recorded.
+          <p>{shopName}</p>
+          <p>You will be signed in as the seller for 30 minutes, with full access. Sign out of the shop to come back. Everything you do is recorded.</p>
         </>
       }
       onClose={onClose}
@@ -227,8 +239,7 @@ export function ViewAsPanel({ token, shopId, shopName, onClose, onOpened }: Omit
       }
     >
       {error && <Alert variant="danger">{error}</Alert>}
-      <span className="ad-label">Reason</span>
-      <ReasonChips options={['Seller asked for help', 'Investigating an error', 'Setting up for them']} value={reason} onChange={setReason} />
+      <ReasonSelect options={['Seller asked for help', 'Investigating an error', 'Setting up for them']} value={reason} onChange={setReason} />
     </AdminPanel>
   );
 }
