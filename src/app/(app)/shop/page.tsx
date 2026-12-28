@@ -48,7 +48,7 @@ function ShopLink({ channels }: { channels: ChannelSummary[] }) {
           <CopyButton value={channel.buyerLink!} label="Copy link" className="btn btn--secondary" />
         </div>
       ))}
-      {links.length > 0 && <p className="field-hint">Put this link in your Instagram or WhatsApp bio. Buyers who tap it start a chat with Bowa.</p>}
+      {links.length > 0 && <p className="field-hint">Put it in your Instagram bio, WhatsApp status or anywhere buyers find you.</p>}
     </div>
   );
 }

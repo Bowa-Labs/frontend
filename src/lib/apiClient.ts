@@ -292,7 +292,7 @@ export function getMe(token: string): Promise<SellerProfile> {
 
 export function updateProfile(
   token: string,
-  patch: { shopName?: string; shopDescription?: string; email?: string; currentPassword?: string },
+  patch: { shopName?: string; shopDescription?: string; phone?: string; location?: string; category?: string; email?: string; currentPassword?: string },
 ): Promise<{ id: string; shopName: string; email: string | null; emailVerified: boolean; shopDescription: string }> {
   return request(token, '/me', { method: 'PATCH', body: JSON.stringify(patch) });
 }

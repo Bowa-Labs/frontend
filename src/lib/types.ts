@@ -98,6 +98,9 @@ export interface SellerProfile {
   /** False until the owner clicks the link we emailed. Nothing is blocked while it is false: the app only shows a reminder. */
   emailVerified: boolean;
   shopDescription: string;
+  phone: string;
+  location: string;
+  category: string;
   whatsappRequestedAt: string | null;
   status: SellerStatus;
   active: boolean;

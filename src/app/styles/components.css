@@ -291,26 +291,26 @@
   inline-size: 100%;
   min-block-size: var(--input-h);
   padding: 0 14px;
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 0;
+  border-radius: 10px;
   /* MUST stay >= 16px — iOS Safari zooms the viewport on focus below that
      and does not zoom back out. This is the single most common
      "feels broken" bug on iOS web forms. Never add a smaller input size. */
   font-size: var(--input-fs);
   line-height: var(--leading-md);
-  transition: border-color var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
 .input:hover,
 .textarea:hover,
 .select:hover {
-  border-color: var(--color-border-strong);
+  background-color: var(--color-field-hover);
 }
 .input:focus,
 .textarea:focus,
 .select:focus {
-  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent);
 }
 .input::placeholder,
 .textarea::placeholder {
@@ -319,13 +319,14 @@
 .input:disabled,
 .textarea:disabled,
 .select:disabled {
-  background: var(--color-surface-sunken);
+  background: var(--color-field);
   color: var(--color-text-muted);
   cursor: not-allowed;
+  opacity: 0.7;
 }
 .input[aria-invalid='true'],
 .textarea[aria-invalid='true'] {
-  border-color: var(--color-danger);
+  box-shadow: 0 0 0 2px var(--color-danger);
 }
 .textarea {
   min-block-size: 4.5rem;
@@ -2925,14 +2926,20 @@ button.product-row:hover {
 .product-input {
   inline-size: 100%;
   min-inline-size: 0;
-  block-size: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  block-size: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-field);
   font-size: var(--input-fs);
   font-weight: var(--weight-normal);
   color: var(--color-text);
+}
+.product-field input:focus,
+.product-field textarea:focus,
+.product-input:focus {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--color-accent);
 }
 .product-field textarea {
   block-size: auto;
@@ -3102,21 +3109,31 @@ button.product-row:hover {
   flex: none;
 }
 .set-card {
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-.set-card > * + * {
-  border-block-start: 1px solid var(--color-border-subtle);
+  /* Soft rows on the page: no outer card, each row is its own tinted block. */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 .set-card--form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-5);
 }
-.set-card--form > * + * {
-  border-block-start: 0;
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+@media (max-width: 899px) {
+  .set-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.set-label {
+  margin: var(--space-2) 0 calc(var(--space-1) * -1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-body);
 }
 .set-row {
   display: flex;
@@ -3124,7 +3141,9 @@ button.product-row:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--color-field);
 }
 .set-row-text {
   flex: 1 1 12rem;
@@ -3145,7 +3164,9 @@ button.product-row:hover {
   gap: var(--space-3);
 }
 .set-body {
-  padding: var(--space-4) var(--space-5);
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--color-field);
 }
 .set-meters {
   display: grid;
@@ -3159,11 +3180,11 @@ button.product-row:hover {
 .set-link input {
   flex: 1 1 14rem;
   min-inline-size: 0;
-  block-size: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-canvas);
+  block-size: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-field);
   font-size: var(--input-fs);
 }
 .set-link .btn {
@@ -3179,19 +3200,27 @@ button.product-row:hover {
     align-items: start;
     gap: var(--space-12);
   }
-  .set-card--form {
-    padding: var(--space-6);
+  .set-pane {
+    max-inline-size: 640px;
   }
   .set-meters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-8);
   }
 }
-/* Delete sits among ordinary rows, so it is outlined rather than filled. */
+/* Inside a soft row the actions are quiet text buttons; Delete keeps a soft red fill. */
+.set-row .btn--secondary {
+  border-color: transparent;
+  background: transparent;
+  font-weight: var(--weight-medium);
+}
+.set-row .btn--secondary:hover {
+  background: var(--color-field-hover);
+}
 .set-row .btn--secondary.btn--danger {
-  border-color: var(--color-danger-border);
-  background: var(--color-surface);
-  color: var(--color-danger);
+  border-color: transparent;
+  background: var(--color-danger-soft);
+  color: var(--color-on-danger-soft);
 }
 .set-layout > .self-start {
   justify-self: start;

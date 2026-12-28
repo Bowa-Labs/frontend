@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Sheet } from '@/components/ui/Sheet';
 import { getUsage } from '@/lib/apiClient';
 import { formatMoney } from '@/lib/format';
 import { sellerMessage } from '@/lib/errorMessage';
@@ -38,6 +39,15 @@ function Meter({ label, metric, currency }: { label: string; metric: UsageMetric
   );
 }
 
+/** What each plan costs and includes, as the Bowa team will quote it. Mirrors backend/src/config/plans.ts. */
+const PLAN_CHOICES = [
+  { name: 'Starter', priceMinor: 40_000, detail: '40 orders · 240 buyer chats a month' },
+  { name: 'Growth', priceMinor: 100_000, detail: '120 orders · 720 buyer chats a month' },
+  { name: 'Pro', priceMinor: 225_000, detail: '300 orders · 1,500 buyer chats a month' },
+  { name: 'Scale', priceMinor: 420_000, detail: '600 orders · 3,000 buyer chats a month' },
+];
+const STARTER_PRICE_MINOR = 40_000;
+
 const TRIAL_ENDED_WHY: Record<NonNullable<UsageTrial['endReason']>, string> = {
   ORDERS: 'You’ve reached your trial’s order limit.',
   CHATS: 'You’ve reached your trial’s buyer chat limit.',
@@ -51,6 +61,7 @@ const TRIAL_ENDED_WHY: Record<NonNullable<UsageTrial['endReason']>, string> = {
 export function UsageSection({ token }: { token: string }) {
   const [usage, setUsage] = useState<UsageSummary | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [choosing, setChoosing] = useState(false);
 
   useEffect(() => {
     // Wrapped, as useFeedData's own initial load is, because the lint rule cannot see that state
@@ -80,12 +91,16 @@ export function UsageSection({ token }: { token: string }) {
             plan
               ? `${formatMoney(plan.priceMinor, usage.currency)} a month · ${monthName(usage.period)}`
               : trial?.ended
-                ? 'Ended'
+                ? `Ended. A plan is ${formatMoney(STARTER_PRICE_MINOR, usage.currency)} a month.`
                 : trial?.startedAt
-                  ? `${trial.daysLeft} ${trial.daysLeft === 1 ? 'day' : 'days'} left`
-                  : 'Starts with your first buyer message'
+                  ? `${trial.daysLeft} ${trial.daysLeft === 1 ? 'day' : 'days'} left. After that: ${formatMoney(STARTER_PRICE_MINOR, usage.currency)} a month.`
+                  : `Starts with your first buyer message. After that: ${formatMoney(STARTER_PRICE_MINOR, usage.currency)} a month.`
           }
-        />
+        >
+          <button type="button" className={`btn btn--${trial ? 'primary' : 'secondary'}`} onClick={() => setChoosing(true)}>
+            {trial ? 'Choose a plan' : 'Change plan'}
+          </button>
+        </SettingsRow>
         <div className="set-body set-meters">
           <Meter label={trial ? 'Buyer conversations' : 'Buyer conversations this month'} metric={usage.chats} currency={usage.currency} />
           <Meter label={trial ? 'Orders taken' : 'Orders taken this month'} metric={usage.orders} currency={usage.currency} />
@@ -102,6 +117,26 @@ export function UsageSection({ token }: { token: string }) {
           ? 'Your trial ends at 15 orders, 100 buyer conversations or 45 days from your first buyer message, whichever comes first.'
           : 'Going over your plan never stops your shop. Extra orders and conversations are just priced.'}
       </p>
+      <Sheet open={choosing} onClose={() => setChoosing(false)} title="Choose a plan">
+        <div className="stack">
+          <h2>Choose a plan</h2>
+          <p className="text-secondary">Reach out to the Bowa team with the plan you want and we will switch it on for you. Your shop keeps running while we do.</p>
+          <ul className="set-card">
+            {PLAN_CHOICES.map((choice) => (
+              <li key={choice.name} className="set-row">
+                <div className="set-row-text">
+                  <p className="set-row-title">{choice.name}</p>
+                  <p className="set-row-note">{choice.detail}</p>
+                </div>
+                <b className="tabular">{formatMoney(choice.priceMinor, usage.currency)} a month</b>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn btn--primary self-start" onClick={() => setChoosing(false)}>
+            Got it
+          </button>
+        </div>
+      </Sheet>
     </>
   );
 }
