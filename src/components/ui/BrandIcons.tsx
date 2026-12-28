@@ -25,21 +25,15 @@ export function ChannelIcon({ kind, size }: { kind: 'telegram' | 'whatsapp'; siz
   return kind === 'telegram' ? <TelegramIcon size={size} /> : <WhatsAppIcon size={size} />;
 }
 
-/** A bank's name as a coloured monogram: the same bank always gets the same colour. */
-export function BankMark({ name, size = 32 }: { name: string; size?: number }) {
-  const initials = name
-    .replace(/\b(bank|plc|limited|ltd|ghana|of)\b/gi, '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join('') || name.slice(0, 2).toUpperCase();
-  let hash = 0;
-  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+/** A generic bank (institution) icon, the same for every bank. */
+export function BankMark({ size = 32 }: { name?: string; size?: number }) {
   return (
-    <span className="bank-mark" style={{ inlineSize: size, blockSize: size, background: `hsl(${hash} 45% 38%)` }} aria-hidden="true">
-      {initials}
+    <span className="bank-mark" style={{ inlineSize: size, blockSize: size }} aria-hidden="true">
+      <svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 9.500 12 4l9 5.500" />
+        <path d="M5 10v8M9.500 10v8M14.500 10v8M19 10v8" />
+        <path d="M3 20h18" />
+      </svg>
     </span>
   );
 }

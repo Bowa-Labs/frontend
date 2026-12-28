@@ -2,6 +2,7 @@
 
 import { CHANNEL_KIND } from '@/lib/labels';
 import { useToast } from '@/components/ui/ToastProvider';
+import { ChannelIcon } from '@/components/ui/BrandIcons';
 import { CopyButton } from '@/components/ui/CopyButton';
 import type { ChannelSummary } from '@/lib/types';
 
@@ -32,14 +33,23 @@ export function ShareLinks({ shopName, channels }: { shopName: string; channels:
   }
 
   return (
-    <div className="stack">
+    <div className="link-list">
       {links.map((channel) => (
-        <div key={channel.routingId} className="set-link">
-          <input readOnly value={channel.buyerLink!} aria-label={`${CHANNEL_KIND[channel.kind]} link`} onFocus={(e) => e.target.select()} />
-          <CopyButton value={channel.buyerLink!} label="Copy link" className="btn btn--secondary" />
-          <button type="button" className="btn btn--secondary" onClick={() => handleShare(channel.buyerLink!)}>
-            Share
-          </button>
+        <div key={channel.routingId} className="link-item">
+          <span className="link-label">Your {CHANNEL_KIND[channel.kind]} link</span>
+          <div className="link-row">
+            <div className="link-bar">
+              <ChannelIcon kind={channel.kind} size={24} />
+              <span className="link-text">{channel.buyerLink!.replace(/^https?:\/\//, '')}</span>
+              <CopyButton value={channel.buyerLink!} label="Copy" copiedLabel="Copied" icon className="link-copy" />
+            </div>
+            <button type="button" className="link-share" aria-label={`Share your ${CHANNEL_KIND[channel.kind]} link`} onClick={() => handleShare(channel.buyerLink!)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3v12M7 8l5-5 5 5" />
+                <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+              </svg>
+            </button>
+          </div>
         </div>
       ))}
     </div>
