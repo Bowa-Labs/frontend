@@ -10,13 +10,14 @@ import type { Bank } from '@/lib/types';
 type BankListState = { status: 'loading' } | { status: 'ready'; banks: Bank[] } | { status: 'error'; error: unknown };
 
 /** `bare` leaves out the card and heading, for a popup that already has them. */
-export function PayoutSection({ token, payoutConfigured, onChanged, bare = false, submitLabel, onSaved }: { token: string; payoutConfigured: boolean; onChanged: () => void; bare?: boolean; submitLabel?: string; onSaved?: () => void }) {
+export function PayoutSection({ token, payoutConfigured, onChanged, bare = false, hideSubmit = false, formId, onSaved }: { token: string; payoutConfigured: boolean; onChanged: () => void; bare?: boolean; hideSubmit?: boolean; formId?: string; onSaved?: () => void }) {
   const toast = useToast();
   const [bankList, setBankList] = useState<BankListState>({ status: 'loading' });
   const [businessName, setBusinessName] = useState('');
   const [bankCode, setBankCode] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [saving, setSaving] = useState(false);
+  const [missing, setMissing] = useState(false);
   const [saved, setSaved] = useState<{ businessName: string; bankName: string; accountNumber: string } | null>(null);
   const [error, setError] = useState<unknown>(null);
 
@@ -57,7 +58,17 @@ export function PayoutSection({ token, payoutConfigured, onChanged, bare = false
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!businessName.trim() || !bankCode || !accountNumber.trim()) return;
+    setMissing(false);
+    const empty = !businessName.trim() && !bankCode && !accountNumber.trim();
+    // Continuing from the setup step with nothing typed: the saved details stand.
+    if (empty && (payoutConfigured || saved)) {
+      onSaved?.();
+      return;
+    }
+    if (!businessName.trim() || !bankCode || !accountNumber.trim()) {
+      setMissing(true);
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -85,6 +96,7 @@ export function PayoutSection({ token, payoutConfigured, onChanged, bare = false
         <Alert variant="success">{saved ? `Payouts go to ${saved.businessName} · ${saved.bankName} · ••••${saved.accountNumber.slice(-4)}` : 'Payout set up.'}</Alert>
       )}
 
+      {missing && <Alert variant="warning">Fill in the business name, bank and account number to continue.</Alert>}
       {error != null && <Alert variant="danger">{sellerMessage(error, 'Could not save your payout details.')}</Alert>}
       {bankList.status === 'error' && (
         <Alert variant="warning" action={<button className="btn btn--secondary btn--sm" onClick={loadBanks}>Try again</button>}>
@@ -92,7 +104,7 @@ export function PayoutSection({ token, payoutConfigured, onChanged, bare = false
         </Alert>
       )}
 
-      <form onSubmit={handleSubmit} className="form-grid">
+      <form id={formId} onSubmit={handleSubmit} className="form-grid">
         <div className="field field--full">
           <label className="field-label" htmlFor="payout-business-name">
             Business name
@@ -124,12 +136,14 @@ export function PayoutSection({ token, payoutConfigured, onChanged, bare = false
           </label>
           <input id="payout-account-number" className="input" type="text" value={accountNumber} onChange={(event) => setAccountNumber(event.target.value)} />
         </div>
-        <div className="form-actions">
-          <button type="submit" className="btn btn--primary" disabled={saving || !businessName.trim() || !bankCode || !accountNumber.trim()}>
-            {saving ? 'Saving…' : (submitLabel ?? (payoutConfigured || saved ? 'Update payout details' : 'Save payout details'))}
-          </button>
-          {submitReason && <span className="field-hint">{submitReason}</span>}
-        </div>
+        {!hideSubmit && (
+          <div className="form-actions">
+            <button type="submit" className="btn btn--primary" disabled={saving || !businessName.trim() || !bankCode || !accountNumber.trim()}>
+              {saving ? 'Saving…' : (payoutConfigured || saved ? 'Update payout details' : 'Save payout details')}
+            </button>
+            {submitReason && <span className="field-hint">{submitReason}</span>}
+          </div>
+        )}
       </form>
     </div>
   );
