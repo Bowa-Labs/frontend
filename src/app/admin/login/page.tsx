@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminLogin, ApiError } from '@/lib/apiClient';
 import { useAdminToken } from '@/lib/useAdminToken';
+import { Wordmark } from '@/components/ui/Wordmark';
 import { Alert } from '@/components/ui/Alert';
 
 export default function AdminLoginPage() {
@@ -39,10 +40,7 @@ export default function AdminLoginPage() {
   return (
     <main className="ad-login">
       <div className="ad-login-card">
-        <span className="ad-brand">
-          <img src="/bowa-mark.png" alt="" width={24} height={24} />
-          <strong>Bowa</strong>
-        </span>
+        <Wordmark size="lg" />
         <h1>Sign in</h1>
         {error && <Alert variant="danger">{error}</Alert>}
         <form onSubmit={handleSubmit}>

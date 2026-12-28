@@ -10,7 +10,7 @@ import type { Bank } from '@/lib/types';
 type BankListState = { status: 'loading' } | { status: 'ready'; banks: Bank[] } | { status: 'error'; error: unknown };
 
 /** `bare` leaves out the card and heading, for a popup that already has them. */
-export function PayoutSection({ token, payoutConfigured, onChanged, bare = false }: { token: string; payoutConfigured: boolean; onChanged: () => void; bare?: boolean }) {
+export function PayoutSection({ token, payoutConfigured, onChanged, bare = false, submitLabel, onSaved }: { token: string; payoutConfigured: boolean; onChanged: () => void; bare?: boolean; submitLabel?: string; onSaved?: () => void }) {
   const toast = useToast();
   const [bankList, setBankList] = useState<BankListState>({ status: 'loading' });
   const [businessName, setBusinessName] = useState('');
@@ -66,6 +66,7 @@ export function PayoutSection({ token, payoutConfigured, onChanged, bare = false
       setSaved({ businessName: businessName.trim(), bankName, accountNumber: accountNumber.trim() });
       toast({ tone: 'success', text: 'Payout details saved.' });
       onChanged();
+      onSaved?.();
     } catch (err) {
       setError(err);
     } finally {
@@ -125,7 +126,7 @@ export function PayoutSection({ token, payoutConfigured, onChanged, bare = false
         </div>
         <div className="form-actions">
           <button type="submit" className="btn btn--primary" disabled={saving || !businessName.trim() || !bankCode || !accountNumber.trim()}>
-            {saving ? 'Saving…' : payoutConfigured || saved ? 'Update payout details' : 'Save payout details'}
+            {saving ? 'Saving…' : (submitLabel ?? (payoutConfigured || saved ? 'Update payout details' : 'Save payout details'))}
           </button>
           {submitReason && <span className="field-hint">{submitReason}</span>}
         </div>

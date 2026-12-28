@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { SettingsRow } from '@/components/shop/SettingsPanel';
 import { Alert } from '@/components/ui/Alert';
+import { ChannelIcon, TelegramIcon, WhatsAppIcon } from '@/components/ui/BrandIcons';
 import type { ChannelSummary } from '@/lib/types';
 
 // The cards for connecting a chat app. Shared by the setup wizard, Home (finishing WhatsApp later)
@@ -94,7 +95,7 @@ export function TelegramCard({ token, channel, refresh, canDisconnect = false }:
   return (
     <div className="card stack">
       <div className="split">
-        <h2>Telegram</h2>
+        <h2 className="cluster cluster--sm"><TelegramIcon size={24} /> Telegram</h2>
         <span className="badge">Do it yourself</span>
       </div>
 
@@ -129,7 +130,7 @@ export function WhatsAppCard({ token, channel, requestedAt, refresh, canDisconne
   return (
     <div className="card stack">
       <div className="split">
-        <h2>WhatsApp</h2>
+        <h2 className="cluster cluster--sm"><WhatsAppIcon size={24} /> WhatsApp</h2>
         <span className="badge badge--muted">We set it up for you</span>
       </div>
 
@@ -314,7 +315,7 @@ export function ChatAppsCard({ token, channels, whatsappRequestedAt, refresh }: 
   }
 
   const connected = (channel: ChannelSummary) => (
-    <SettingsRow title={channel.kind === 'telegram' ? 'Telegram' : 'WhatsApp'} note={`${channel.displayName ?? channelFallbackName(channel.kind)} · Bowa answers buyers here`}>
+    <SettingsRow title={channel.kind === 'telegram' ? 'Telegram' : 'WhatsApp'} note={channel.displayName ?? channelFallbackName(channel.kind)} icon={<ChannelIcon kind={channel.kind} />}>
       <span className="badge badge--done">Connected</span>
       <DisconnectButton token={token} channel={channel} refresh={refresh} />
     </SettingsRow>
@@ -326,7 +327,7 @@ export function ChatAppsCard({ token, channels, whatsappRequestedAt, refresh }: 
         connected(telegram)
       ) : (
         <>
-          <SettingsRow title="Telegram" note="Connect it with a bot token. You do this one yourself.">
+          <SettingsRow title="Telegram" icon={<TelegramIcon />} note="Connect it with a bot token. You do this one yourself.">
             <button type="button" className="btn btn--secondary" aria-expanded={connectOpen} onClick={() => setConnectOpen((o) => !o)}>
               {connectOpen ? 'Close' : 'Connect'}
             </button>
@@ -342,9 +343,9 @@ export function ChatAppsCard({ token, channels, whatsappRequestedAt, refresh }: 
       {whatsapp ? (
         connected(whatsapp)
       ) : whatsappRequestedAt ? (
-        <SettingsRow title="WhatsApp" note="Requested. Our team will connect your number and message you." />
+        <SettingsRow title="WhatsApp" icon={<WhatsAppIcon />} note="Requested. Our team will connect your number and message you." />
       ) : (
-        <SettingsRow title="WhatsApp" note="Our team connects it for you.">
+        <SettingsRow title="WhatsApp" icon={<WhatsAppIcon />} note="Our team connects it for you.">
           <button type="button" className="btn btn--secondary" onClick={handleRequest} disabled={requesting}>
             {requesting ? 'Sending…' : 'Request WhatsApp'}
           </button>
