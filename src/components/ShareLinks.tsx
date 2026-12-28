@@ -34,15 +34,12 @@ export function ShareLinks({ shopName, channels }: { shopName: string; channels:
   return (
     <div className="stack">
       {links.map((channel) => (
-        <div key={channel.routingId} className="stack stack--xs">
-          <span className="field-label">{CHANNEL_KIND[channel.kind]}</span>
-          <code className="link-chip truncate">{channel.buyerLink}</code>
-          <div className="cluster cluster--sm">
-            <CopyButton value={channel.buyerLink!} label="Copy link" />
-            <button type="button" className="btn btn--secondary btn--sm" onClick={() => handleShare(channel.buyerLink!)}>
-              Share
-            </button>
-          </div>
+        <div key={channel.routingId} className="set-link">
+          <input readOnly value={channel.buyerLink!} aria-label={`${CHANNEL_KIND[channel.kind]} link`} onFocus={(e) => e.target.select()} />
+          <CopyButton value={channel.buyerLink!} label="Copy link" className="btn btn--secondary" />
+          <button type="button" className="btn btn--secondary" onClick={() => handleShare(channel.buyerLink!)}>
+            Share
+          </button>
         </div>
       ))}
     </div>

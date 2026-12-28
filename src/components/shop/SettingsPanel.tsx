@@ -15,9 +15,10 @@ export function SettingsPanel({ title, subtitle, action, children }: { title: st
 }
 
 /** A line in a settings card: what it is, how it stands, and the control for it. */
-export function SettingsRow({ title, note, children }: { title: React.ReactNode; note?: React.ReactNode; children?: React.ReactNode }) {
+export function SettingsRow({ title, note, icon, children }: { title: React.ReactNode; note?: React.ReactNode; icon?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="set-row">
+      {icon && <span className="set-row-icon">{icon}</span>}
       <div className="set-row-text">
         <p className="set-row-title">{title}</p>
         {note && <p className="set-row-note">{note}</p>}
