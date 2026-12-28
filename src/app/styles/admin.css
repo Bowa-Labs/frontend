@@ -11,9 +11,6 @@
 }
 .ad-account {
   position: relative;
-  margin-block-start: auto;
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--color-border-subtle);
 }
 .ad-account-btn {
   display: flex;
@@ -684,4 +681,11 @@
 .ad-tip span {
   font-size: var(--text-xs);
   opacity: 0.75;
+}
+
+/* The seller rail pins its last link (Settings) to the foot; the admin rail's last link is just Money. */
+@media (min-width: 900px) {
+  .sidebar--seller.sidebar--admin .navlink:last-child {
+    margin-block-start: 0;
+  }
 }

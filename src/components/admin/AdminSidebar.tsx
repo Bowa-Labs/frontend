@@ -40,9 +40,9 @@ export function AdminSidebar() {
   }, [open]);
 
   return (
-    <aside className="sidebar">
+    <aside className="sidebar sidebar--seller sidebar--admin">
       <div className="sidebar-brand">
-        <Wordmark size="md" href="/admin" />
+        <Wordmark size="sm" href="/admin" />
       </div>
 
       <nav className="sidebar-nav" aria-label="Main">
@@ -51,7 +51,7 @@ export function AdminSidebar() {
             <NavIcon path={item.icon} />
             <span>{item.label}</span>
             {item.key === 'needs' && needs > 0 && (
-              <span className="navlink-badge badge badge--accent" aria-label={`${needs} need you`}>
+              <span className="navlink-badge" aria-label={`${needs} need you`}>
                 {needs}
               </span>
             )}
